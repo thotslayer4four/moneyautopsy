@@ -1,0 +1,2287 @@
+[
+  {
+    "nip_code": "000001",
+    "name": "Sterling Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000002",
+    "name": "Keystone Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000003",
+    "name": "FCMB",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000004",
+    "name": "United Bank for Africa",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000006",
+    "name": "JAIZ Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000007",
+    "name": "Fidelity Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000008",
+    "name": "Polaris Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000009",
+    "name": "Citi Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000010",
+    "name": "Ecobank Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000011",
+    "name": "Unity Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000012",
+    "name": "StanbicIBTC Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000013",
+    "name": "GTBank Plc",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000014",
+    "name": "Access Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000015",
+    "name": "Zenith Bank Plc",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000016",
+    "name": "First Bank of Nigeria",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000017",
+    "name": "Wema Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000018",
+    "name": "Union Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000019",
+    "name": "Enterprise Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000020",
+    "name": "Heritage Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000021",
+    "name": "StandardChartered",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000022",
+    "name": "Suntrust Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000023",
+    "name": "Providus Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000024",
+    "name": "Rand Merchant Bank",
+    "category": "merchant_bank"
+  },
+  {
+    "nip_code": "000025",
+    "name": "Titan Trust Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000026",
+    "name": "Taj Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000027",
+    "name": "Globus Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000028",
+    "name": "Central Bank of Nigeria",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000029",
+    "name": "Lotus Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000031",
+    "name": "Premium Trust Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000033",
+    "name": "eNaira",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000034",
+    "name": "Signature Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000036",
+    "name": "Optimus Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "000030",
+    "name": "Parallex Bank",
+    "category": "bank"
+  },
+  {
+    "nip_code": "030001",
+    "name": "NEXIM Bank",
+    "category": "development_bank"
+  },
+  {
+    "nip_code": "400001",
+    "name": "FSDH Merchant Bank",
+    "category": "merchant_bank"
+  },
+  {
+    "nip_code": "060001",
+    "name": "Coronation Merchant Bank",
+    "category": "merchant_bank"
+  },
+  {
+    "nip_code": "060002",
+    "name": "FBNQUEST Merchant Bank",
+    "category": "merchant_bank"
+  },
+  {
+    "nip_code": "060003",
+    "name": "Nova Merchant Bank",
+    "category": "merchant_bank"
+  },
+  {
+    "nip_code": "060004",
+    "name": "Greenwich Merchant Bank",
+    "category": "merchant_bank"
+  },
+  {
+    "nip_code": "070007",
+    "name": "Omoluabi savings and loans",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "090001",
+    "name": "ASOSavings & Loans",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "090005",
+    "name": "Trustbond Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "090006",
+    "name": "SafeTrust",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "090107",
+    "name": "FBN Mortgages Limited",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "100024",
+    "name": "Imperial Homes Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "100028",
+    "name": "AG Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070009",
+    "name": "Gateway Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070010",
+    "name": "Abbey Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070011",
+    "name": "Refuge Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070012",
+    "name": "Lagos Building Investment Company",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070013",
+    "name": "Platinum Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070014",
+    "name": "First Generation Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070015",
+    "name": "Brent Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070016",
+    "name": "Infinity Trust Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070019",
+    "name": "MayFresh Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "090003",
+    "name": "Jubilee-Life Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070017",
+    "name": "Haggai Mortgage Bank Limited",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070021",
+    "name": "Coop Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070022",
+    "name": "STB Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070023",
+    "name": "Delta Trust Microfinance Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070024",
+    "name": "Homebase Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070025",
+    "name": "Akwa Savings & Loans Limited",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070026",
+    "name": "FHA Mortgage Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "090108",
+    "name": "New Prudential Bank",
+    "category": "mortgage_bank"
+  },
+  {
+    "nip_code": "070001",
+    "name": "NPF MicroFinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "070002",
+    "name": "Fortis Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "070006",
+    "name": "Covenant MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "070008",
+    "name": "Page Financials",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090004",
+    "name": "Parralex Microfinance bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090097",
+    "name": "Ekondo MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090110",
+    "name": "VFD MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090111",
+    "name": "FinaTrust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090112",
+    "name": "Seed Capital Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090114",
+    "name": "Empire trust MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090115",
+    "name": "TCF MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090116",
+    "name": "AMML MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090117",
+    "name": "Boctrust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090118",
+    "name": "IBILE Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090119",
+    "name": "Ohafia Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090120",
+    "name": "Wetland Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090121",
+    "name": "Hasal Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090122",
+    "name": "Gowans Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090123",
+    "name": "Verite Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090124",
+    "name": "Xslnce Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090125",
+    "name": "Regent Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090126",
+    "name": "Fidfund Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090127",
+    "name": "BC Kash Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090128",
+    "name": "Ndiorah Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090129",
+    "name": "Money Trust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090130",
+    "name": "Consumer Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090131",
+    "name": "Allworkers Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090132",
+    "name": "Richway Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090133",
+    "name": "AL-Barakah Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090134",
+    "name": "Accion Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090135",
+    "name": "Personal Trust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090136",
+    "name": "Microcred Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090137",
+    "name": "PecanTrust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090138",
+    "name": "Royal Exchange Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090139",
+    "name": "Visa Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090140",
+    "name": "Sagamu Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090141",
+    "name": "Chikum Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090142",
+    "name": "Yes Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090143",
+    "name": "Apeks Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090144",
+    "name": "CIT Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090145",
+    "name": "Fullrange Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090146",
+    "name": "Trident Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090147",
+    "name": "Hackman Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090148",
+    "name": "Bowen Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090149",
+    "name": "IRL Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090150",
+    "name": "Virtue Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090151",
+    "name": "Mutual Trust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090152",
+    "name": "Nagarta Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090153",
+    "name": "FFS Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090154",
+    "name": "CEMCS Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090155",
+    "name": "Advans La Fayette Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090156",
+    "name": "e-Barcs Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090157",
+    "name": "Infinity Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090158",
+    "name": "Futo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090159",
+    "name": "Credit Afrique Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090160",
+    "name": "Addosser Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090161",
+    "name": "Okpoga Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090162",
+    "name": "Stanford Microfinance Bak",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090164",
+    "name": "First Royal Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090165",
+    "name": "Petra Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090166",
+    "name": "Eso-E Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090167",
+    "name": "Daylight Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090168",
+    "name": "Gashua Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090169",
+    "name": "Alpha Kapital Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090171",
+    "name": "Mainstreet Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090172",
+    "name": "Astrapolaris Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090173",
+    "name": "Reliance Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090174",
+    "name": "Malachy Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090175",
+    "name": "HighStreet Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090176",
+    "name": "Bosak Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090177",
+    "name": "Lapo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090178",
+    "name": "GreenBank Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090179",
+    "name": "FAST Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090180",
+    "name": "Amju Unique Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090186",
+    "name": "Girei Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090188",
+    "name": "Baines Credit Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090189",
+    "name": "Esan Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090190",
+    "name": "Mutual Benefits Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090191",
+    "name": "KCMB Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090192",
+    "name": "Midland Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090193",
+    "name": "Unical Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090194",
+    "name": "NIRSAL Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090195",
+    "name": "Grooming Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090196",
+    "name": "Pennywise Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090197",
+    "name": "ABU Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090198",
+    "name": "RenMoney Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090205",
+    "name": "New Dawn Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090251",
+    "name": "UNN MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090252",
+    "name": "Yobe Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090254",
+    "name": "Coalcamp Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090258",
+    "name": "Imo State Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090259",
+    "name": "Alekun Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090260",
+    "name": "Above Only Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090261",
+    "name": "Quickfund Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090262",
+    "name": "Stellas Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090263",
+    "name": "Navy Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090264",
+    "name": "Auchi Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090265",
+    "name": "Lovonus Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090266",
+    "name": "Uniben Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090267",
+    "name": "Kuda Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090268",
+    "name": "Adeyemi College Staff Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090269",
+    "name": "Greenville Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090270",
+    "name": "AB Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090271",
+    "name": "Lavender Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090272",
+    "name": "Olabisi Onabanjo University Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090273",
+    "name": "Emeralds Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090274",
+    "name": "Prestige Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090276",
+    "name": "Trustfund Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090277",
+    "name": "Al-Hayat Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090278",
+    "name": "Glory Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090279",
+    "name": "Ikire Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090280",
+    "name": "Megapraise Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090281",
+    "name": "MintFinex Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090282",
+    "name": "Arise Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090283",
+    "name": "Nnew Women Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090285",
+    "name": "First Option Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090286",
+    "name": "Safe Haven Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090287",
+    "name": "AssetMatrix Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090289",
+    "name": "Pillar Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090290",
+    "name": "FCT Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090291",
+    "name": "Halal Credit Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090292",
+    "name": "Afekhafe Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090293",
+    "name": "Brethren Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090294",
+    "name": "Eagle Flight Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090295",
+    "name": "Omiye Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090296",
+    "name": "Polyunwana Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090297",
+    "name": "Alert Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090298",
+    "name": "FedPoly Nasarawa Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090299",
+    "name": "Kontagora Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090303",
+    "name": "Purplemoney Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090304",
+    "name": "Evangel Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090305",
+    "name": "Sulspap Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090307",
+    "name": "Aramoko Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090308",
+    "name": "Brightway Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090310",
+    "name": "EdFin Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090315",
+    "name": "U & C Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090317",
+    "name": "PatrickGold Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090318",
+    "name": "Federal University Dutse Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090320",
+    "name": "KadPoly Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090321",
+    "name": "MayFair Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090322",
+    "name": "Rephidim Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090323",
+    "name": "Mainland Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090324",
+    "name": "Ikenne Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090325",
+    "name": "Sparkle",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090326",
+    "name": "Balogun Gambari Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090327",
+    "name": "Trust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090328",
+    "name": "Eyowo",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090329",
+    "name": "Neptune Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090331",
+    "name": "UNAAB Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090332",
+    "name": "Evergreen Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090333",
+    "name": "Oche Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090337",
+    "name": "Iyeru Okin Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090352",
+    "name": "Jessefield Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090336",
+    "name": "BIPC Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090345",
+    "name": "OAU Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090349",
+    "name": "Nassarawa Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090360",
+    "name": "CashConnect Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090362",
+    "name": "Molusi Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090363",
+    "name": "Headway Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090364",
+    "name": "Nuture Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090365",
+    "name": "Corestep Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090366",
+    "name": "Firmus Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090369",
+    "name": "Seedvest Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090370",
+    "name": "Ilisan Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090372",
+    "name": "Legend Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090373",
+    "name": "Think Finance Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090374",
+    "name": "Coastline Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090376",
+    "name": "Apple Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090377",
+    "name": "Isaleoyo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090378",
+    "name": "New Golden Pastures Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090385",
+    "name": "GTI Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090386",
+    "name": "Interland Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090389",
+    "name": "EK-Reliable Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090391",
+    "name": "Davodani Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090380",
+    "name": "Conpro Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090393",
+    "name": "Bridgeway Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090394",
+    "name": "Amac Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090395",
+    "name": "Borgu Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090396",
+    "name": "Oscotech Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090399",
+    "name": "Nwannegadi Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090398",
+    "name": "Federal Polytechnic Nekede Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090401",
+    "name": "Shepherd Trust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090403",
+    "name": "UDA Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090404",
+    "name": "Olowolagba Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090405",
+    "name": "Moniepoint Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090406",
+    "name": "Business Support Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090409",
+    "name": "FCMB BETA",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090408",
+    "name": "GMB Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090410",
+    "name": "Maritime Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090411",
+    "name": "Giginya Microfinance bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090412",
+    "name": "Preeminent Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090433",
+    "name": "Rigo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090444",
+    "name": "BOI Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090448",
+    "name": "Moyofade Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090455",
+    "name": "Mkobo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090463",
+    "name": "Rehoboth Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090464",
+    "name": "Unimaid Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090468",
+    "name": "OLOFIN OWENA Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090473",
+    "name": "Assets Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090338",
+    "name": "UniUyo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090466",
+    "name": "YCT Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090467",
+    "name": "Good Neigbours Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090471",
+    "name": "Oluchukwu Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090465",
+    "name": "Maintrust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090469",
+    "name": "Aniocha Microfinance bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090472",
+    "name": "Caretaker Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090475",
+    "name": "Giant Stride Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090181",
+    "name": "Balogun Fulani Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090474",
+    "name": "Verdant Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090470",
+    "name": "Changan RTS Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090476",
+    "name": "Anchorage Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090477",
+    "name": "Light MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090480",
+    "name": "Cintrust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090482",
+    "name": "Fedeth Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090483",
+    "name": "Ada Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090488",
+    "name": "Ibu-Aje Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090489",
+    "name": "Alvana Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090490",
+    "name": "Chukwunenye MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090491",
+    "name": "Nsuk MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090492",
+    "name": "Oraukwu MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090494",
+    "name": "Boji MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090495",
+    "name": "Goodnews Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090496",
+    "name": "Randalpha Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090499",
+    "name": "Pristine Divitis Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090502",
+    "name": "Shalom Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090503",
+    "name": "Projects Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090504",
+    "name": "Zikora Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090505",
+    "name": "Nigerian Prisons Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090506",
+    "name": "Solid Allianze MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090507",
+    "name": "FIMS MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090513",
+    "name": "SEAP Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090515",
+    "name": "RIMA Growth Pathway Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090516",
+    "name": "Numo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090517",
+    "name": "Uhuru Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090518",
+    "name": "Afemai Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090519",
+    "name": "Iboma Fadama Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090523",
+    "name": "Chase Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090524",
+    "name": "Solidrock microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090525",
+    "name": "TripleA Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090526",
+    "name": "Crescent Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090527",
+    "name": "Ojokoro Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090528",
+    "name": "Mgbidi Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090529",
+    "name": "Ampersand Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090530",
+    "name": "Confidence MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090531",
+    "name": "Aku Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090534",
+    "name": "Polybadan Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090536",
+    "name": "Ikoyi-Osun Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090537",
+    "name": "Lobrem Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090538",
+    "name": "BluePrint Investments Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090539",
+    "name": "Enrich Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090540",
+    "name": "Aztec Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090541",
+    "name": "Excellent Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090542",
+    "name": "Otuo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090543",
+    "name": "Iwoama Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090544",
+    "name": "Aspire Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090545",
+    "name": "Abulesoro Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090546",
+    "name": "Ijebu-Ife Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090547",
+    "name": "Rockshield Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090548",
+    "name": "Ally Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090549",
+    "name": "KC Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090550",
+    "name": "Green Energy Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090551",
+    "name": "FairMoney Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090553",
+    "name": "Consistent Trust Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090554",
+    "name": "Kayvee Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090555",
+    "name": "BishopGate Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090556",
+    "name": "Egwafin Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090557",
+    "name": "Lifegate Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090558",
+    "name": "Shongom Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090559",
+    "name": "Shield Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090560",
+    "name": "Tanadi Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090561",
+    "name": "Akuchuckwu Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090562",
+    "name": "Cedar Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090563",
+    "name": "Balera Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090564",
+    "name": "Supreme Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090565",
+    "name": "Oke-Aro Oredegbe Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090566",
+    "name": "Okuku Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090567",
+    "name": "Orokam Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090568",
+    "name": "Broadview Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090569",
+    "name": "Qube Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090570",
+    "name": "Iyamoye Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090571",
+    "name": "Ilaro Poly Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090572",
+    "name": "EWT Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090573",
+    "name": "Snow MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090575",
+    "name": "First Midas Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090576",
+    "name": "Octopus Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090579",
+    "name": "Gbede Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090580",
+    "name": "Otech Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090583",
+    "name": "Stateside Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090574",
+    "name": "GOLDMAN MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090535",
+    "name": "Nkpolu-Ust MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090578",
+    "name": "Iwade MFB Ltd",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090587",
+    "name": "Microbiz MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090588",
+    "name": "Orisun MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090589",
+    "name": "Mercury MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090591",
+    "name": "Gabsyn Microfinance Bank Limited",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090593",
+    "name": "Tasued Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090602",
+    "name": "Kenechukwu Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090950",
+    "name": "Waya Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090598",
+    "name": "IBA Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090584",
+    "name": "Island Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090600",
+    "name": "Ave Maria Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090608",
+    "name": "Akpo Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090609",
+    "name": "Ummah Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090610",
+    "name": "Amoye Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090612",
+    "name": "Medef Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090532",
+    "name": "IBOLO Microfinance Bank",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090581",
+    "name": "Banc Corp MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090582",
+    "name": "Gabasawa MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090605",
+    "name": "Madobi MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090613",
+    "name": "Total Trust MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090614",
+    "name": "Flourish MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090615",
+    "name": "Beststar MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090616",
+    "name": "Rayyan MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090618",
+    "name": "Berachah MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090603",
+    "name": "Macrod MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090620",
+    "name": "Iyin Ekiti MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090621",
+    "name": "Gidauniyar Alheri MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090611",
+    "name": "Creditville MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090623",
+    "name": "MAB Allianz MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090629",
+    "name": "Amegy MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090606",
+    "name": "KKU MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090498",
+    "name": "Catland MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090596",
+    "name": "DAL MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090607",
+    "name": "MINJIBIR MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090617",
+    "name": "Kopo Kope MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090628",
+    "name": "Nsehe MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090626",
+    "name": "Ohha MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090630",
+    "name": "Mabinas MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090634",
+    "name": "Cashbridge MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090638",
+    "name": "Tangale MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090639",
+    "name": "Global Initiative MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090636",
+    "name": "Briyth-Covenant MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090633",
+    "name": "Awacash MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090635",
+    "name": "Oyan MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090625",
+    "name": "Babura MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090637",
+    "name": "Unifund MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090641",
+    "name": "Source MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090642",
+    "name": "Prosperity MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090643",
+    "name": "Diobu MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090645",
+    "name": "Amucha MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090586",
+    "name": "Gombe MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090644",
+    "name": "Suntop MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090640",
+    "name": "ABSU MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090646",
+    "name": "Okengwe MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090632",
+    "name": "Umuchukwu MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090650",
+    "name": "Leadcity MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090647",
+    "name": "Canaan MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090654",
+    "name": "Odoakpu MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090622",
+    "name": "Royal Blue MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090655",
+    "name": "Bunkure MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090657",
+    "name": "Pyramid MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090659",
+    "name": "BANK",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "090649",
+    "name": "Cashrite MFB",
+    "category": "microfinance_bank"
+  },
+  {
+    "nip_code": "100001",
+    "name": "FET",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100002",
+    "name": "Paga",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100003",
+    "name": "Parkway-ReadyCash",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100004",
+    "name": "Paycom(Opay)",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100005",
+    "name": "Cellulant",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100006",
+    "name": "eTranzact",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100007",
+    "name": "Stanbic IBTC @ease wallet",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100008",
+    "name": "Ecobank Xpress Account",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100009",
+    "name": "GTMobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100010",
+    "name": "TeasyMobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100011",
+    "name": "Mkudi",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100012",
+    "name": "VTNetworks",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100013",
+    "name": "AccessMobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100014",
+    "name": "FBNMobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100036",
+    "name": "Kegow (Chamsmobile)",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100016",
+    "name": "FortisMobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100017",
+    "name": "Hedonmark",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100018",
+    "name": "ZenithMobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100019",
+    "name": "Fidelity Mobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100020",
+    "name": "MoneyBox",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100021",
+    "name": "Eartholeum",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100022",
+    "name": "GoMoney",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100023",
+    "name": "TagPay",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100025",
+    "name": "Zinternet Nigera Limited",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100026",
+    "name": "One Finance",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100029",
+    "name": "Innovectives Kesh",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100030",
+    "name": "EcoMobile",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100031",
+    "name": "FCMB Easy Account",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100032",
+    "name": "Contec Global Infotech Limited (NowNow)",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100033",
+    "name": "PalmPay Limited",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100034",
+    "name": "Zenith Eazy Wallet",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100052",
+    "name": "Access Yello",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100035",
+    "name": "M36",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100039",
+    "name": "TitanPaystack",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "080002",
+    "name": "Taj_Pinspay",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "100040",
+    "name": "Xpresswallet",
+    "category": "mobile_money"
+  },
+  {
+    "nip_code": "120001",
+    "name": "9Payment Service Bank",
+    "category": "payment_service_bank"
+  },
+  {
+    "nip_code": "120002",
+    "name": "HopePSB",
+    "category": "payment_service_bank"
+  },
+  {
+    "nip_code": "120003",
+    "name": "MoMo PSB",
+    "category": "payment_service_bank"
+  },
+  {
+    "nip_code": "120004",
+    "name": "SmartCash PSB",
+    "category": "payment_service_bank"
+  }
+]

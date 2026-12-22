@@ -285,6 +285,8 @@ export function pickQuestions(
         transactionId: c.biggest.id,
         direction,
         name: c.biggest.merchant ?? labelForRecipientKey(c.key),
+        bank: c.biggest.counterparty?.bank ?? null,
+        account: c.biggest.counterparty?.account ?? null,
         date: c.biggest.date,
         amount: Math.round(c.biggest.amount),
         description: c.biggest.description,

@@ -179,6 +179,12 @@ function describeIncomeAnswer(category: Category, before: number | null, after: 
  * can match it, in full, against their own bank app or alert to identify the transaction for
  * certain, including the account number and name exactly as the statement printed them.
  */
+/** Their bank and account on a line of their own, so a bank is never read as part of the name. */
+function BankLine({ question }: { question: UncertainQuestion }) {
+  const text = [question.bank, question.account].filter(Boolean).join(" · ");
+  return text ? <span className="text-xs text-foreground-muted">{text}</span> : null;
+}
+
 function cleanNarration(text: string): string {
   return text
     .replace(/\s*\|\s*/g, " · ")
@@ -220,6 +226,7 @@ function QuestionList({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="break-words text-sm font-medium">{q.name}</span>
+                  <BankLine question={q} />
                   <span className="text-xs tabular-nums text-foreground-muted">
                     {formatNaira(q.amount)} · {formatDate(q.date)}
                   </span>
@@ -293,6 +300,7 @@ function IncomeQuestionList({
             <li key={q.transactionId} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
               <div className="flex min-w-0 flex-col gap-1">
                 <span className="break-words text-sm font-medium">{q.name}</span>
+                  <BankLine question={q} />
                 <span className="text-xs tabular-nums text-foreground-muted">
                   {q.count > 1 ? `${q.count} credits · ${formatNaira(q.total)} in total` : `${formatNaira(q.total)} · ${formatDate(q.date)}`}
                 </span>

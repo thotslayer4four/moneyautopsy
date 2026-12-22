@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import type { NormalizedTransaction } from "@/lib/types";
 import type { ColumnMap } from "./columnMap";
 import type { RawRow } from "./types";
+import { counterpartyFields } from "./counterparty";
 import { cleanDescription, guessMerchant, isCashWithdrawalDescription, parseAmount, parseFlexibleDate, parseTimeOfDay } from "./normalize";
 
 /**
@@ -54,7 +55,7 @@ export function rowToTransaction(row: RawRow, map: ColumnMap): NormalizedTransac
     amount,
     type,
     balance,
-    merchant: guessMerchant(rawDescription || description),
+    ...counterpartyFields(description, rawDescription || description, type === "income" ? "in" : "out", guessMerchant(rawDescription || description)),
     paymentMethod: null,
     paymentProcessor: null,
     category: "Uncertain",

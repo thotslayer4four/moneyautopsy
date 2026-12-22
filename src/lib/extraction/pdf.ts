@@ -1,5 +1,6 @@
 import { randomUUID } from "crypto";
 import type { ExtractionResult, NormalizedTransaction } from "@/lib/types";
+import { counterpartyFields } from "./counterparty";
 import { cleanDescription, guessMerchant, isCashWithdrawalDescription, parseAmount, parseFlexibleDate, parseTimeOfDay } from "./normalize";
 
 const DATE_SRC = "(\\d{4}[-/]\\d{1,2}[-/]\\d{1,2}|\\d{1,2}[-/][A-Za-z]{3,9}[-/]\\d{2,4}|\\d{1,2}[\\s-][A-Za-z]{3,9}[\\s-]\\d{2,4}|\\d{1,2}\\/\\d{1,2}\\/\\d{2,4})";
@@ -18,14 +19,24 @@ const NUMBER_SRC = "-?\\(?₦?\\s?[\\d][\\d,]*\\.\\d{2}\\)?(?:\\s?(?:DR|CR))?";
 // every transaction after it.
 const CELL_TOKEN = new RegExp(`(${NUMBER_SRC})|(--+)`, "gi");
 
-interface PageLine {
-  text: string;
-  y: number;
+/** One piece of text on a PDF page, with where it starts and how wide it is. */
+export interface PdfTextItem {
+  str: string;
+  x: number;
+  width: number;
 }
 
-/** Groups pdf.js text items into lines using their vertical position. */
-function groupIntoLines(items: { str: string; transform: number[] }[]): PageLine[] {
-  const byY = new Map<number, string[]>();
+/** A line of a PDF page: its text, its height on the page, and the pieces it was built from. */
+export interface PdfLine {
+  text: string;
+  y: number;
+  page: number;
+  items: PdfTextItem[];
+}
+
+/** Groups pdf.js text items into lines using their vertical position, left to right. */
+function groupIntoLines(items: { str: string; transform: number[]; width?: number }[], page: number): PdfLine[] {
+  const byY = new Map<number, PdfTextItem[]>();
   for (const item of items) {
     if (!item.str.trim()) continue;
     const y = Math.round(item.transform[5]);
@@ -38,15 +49,18 @@ function groupIntoLines(items: { str: string; transform: number[] }[]): PageLine
       }
     }
     if (!byY.has(bucket)) byY.set(bucket, []);
-    byY.get(bucket)!.push(item.str);
+    byY.get(bucket)!.push({ str: item.str, x: item.transform[4], width: item.width ?? 0 });
   }
   return Array.from(byY.entries())
     .sort((a, b) => b[0] - a[0]) // top of page first (higher y = higher on page)
-    .map(([y, parts]) => ({ y, text: parts.join(" ") }));
+    .map(([y, parts]) => {
+      const sorted = [...parts].sort((a, b) => a.x - b.x);
+      return { y, page, items: sorted, text: sorted.map((p) => p.str).join(" ") };
+    });
 }
 
-/** Extracts raw text lines from every page of a text-based PDF. */
-export async function extractPdfLines(buffer: Buffer): Promise<string[]> {
+/** Extracts every line of a text-based PDF, with positions. */
+export async function extractPdfRows(buffer: Buffer): Promise<PdfLine[]> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const doc = await pdfjs.getDocument({
     data: new Uint8Array(buffer),
@@ -54,16 +68,23 @@ export async function extractPdfLines(buffer: Buffer): Promise<string[]> {
     disableFontFace: true,
   }).promise;
 
-  const lines: string[] = [];
+  const lines: PdfLine[] = [];
   for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
     const page = await doc.getPage(pageNum);
     const content = await page.getTextContent();
-    const pageLines = groupIntoLines(
-      content.items.filter((i): i is typeof i & { str: string } => "str" in i) as { str: string; transform: number[] }[]
+    lines.push(
+      ...groupIntoLines(
+        content.items.filter((i): i is typeof i & { str: string } => "str" in i) as { str: string; transform: number[]; width?: number }[],
+        pageNum
+      )
     );
-    for (const line of pageLines) lines.push(line.text);
   }
   return lines;
+}
+
+/** Extracts raw text lines from every page of a text-based PDF. */
+export async function extractPdfLines(buffer: Buffer): Promise<string[]> {
+  return (await extractPdfRows(buffer)).map((l) => l.text);
 }
 
 interface Cell {
@@ -173,17 +194,163 @@ function resolveFromDelta(cells: Cell[], previousBalance: number | null, descrip
   };
 }
 
-export function parseStatementLines(lines: string[]): { transactions: NormalizedTransaction[]; skipped: number } {
+type Segment =
+  | { kind: "anchor"; anchor: AnchorLine; position: PdfLine | null }
+  | { kind: "fragment"; text: string; position: PdfLine | null };
+
+// A text item that is only a date and/or time (the Trans. Time / Value Date columns).
+const DATE_ITEM = /^\s*(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-\s/][A-Za-z]{3,9}[-\s/]\d{2,4}|\d{1,2}\/\d{1,2}\/\d{2,4})?\s*(?:\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?)?\s*$/i;
+// A text item that is only an amount or a blank marker (the Debit / Credit / Balance columns).
+const CELL_ITEM = new RegExp(`^\\s*(?:${NUMBER_SRC}|--+)\\s*$`, "i");
+// The table's column-title row.
+const TABLE_HEADER = (text: string) =>
+  /\b(description|narration|details|remarks?|particulars)\b/i.test(text) &&
+  /\b(debit|credit|balance|amount|money in|money out|withdrawals?|deposits?)\b/i.test(text);
+
+const median = (xs: number[]) => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : NaN;
+};
+
+/**
+ * Places every wrapped line of the Description column with the transaction it belongs to,
+ * using where it sits on the page rather than guessing from line order.
+ *
+ *  - Columns: the Description column lies between the date columns and the first amount column,
+ *    measured off the transaction lines themselves. Only text inside it counts, so a wrapped
+ *    reference number or channel never leaks into a narration.
+ *  - Rows: a statement draws a little more space between rows than between the wrapped lines of
+ *    one row. So between two transactions, the wrapped lines split at the widest gap: those
+ *    above it finish the upper transaction, those below start the lower one. This works whether
+ *    a statement prints the date on a row's first line or (like OPay) on its middle line.
+ *
+ * Returns null when lines carry no positions (plain text input), so the caller falls back.
+ */
+function attachByPosition(segments: Segment[]): Map<number, { head: string[]; tail: string[] }> | null {
+  if (segments.length === 0 || segments.some((s) => !s.position)) return null;
+  const anchors = segments.filter((s): s is Extract<Segment, { kind: "anchor" }> => s.kind === "anchor");
+  if (anchors.length === 0) return null;
+
+  // Column bounds of the Description column.
+  const dateEnds: number[] = [];
+  const cellStarts: number[] = [];
+  for (const a of anchors) {
+    let inDates = true;
+    let dateEnd: number | null = null;
+    for (const item of a.position!.items) {
+      if (CELL_ITEM.test(item.str)) {
+        cellStarts.push(item.x);
+        break;
+      }
+      if (inDates && DATE_ITEM.test(item.str)) dateEnd = item.x + item.width;
+      else inDates = false;
+    }
+    if (dateEnd !== null) dateEnds.push(dateEnd);
+  }
+  const left = dateEnds.length ? median(dateEnds) : -Infinity;
+  const right = cellStarts.length ? Math.min(...cellStarts.filter((x) => x > left)) : Infinity;
+  const descriptionText = (line: PdfLine) =>
+    cleanDescription(line.items.filter((i) => i.x >= left - 1 && i.x < right - 1).map((i) => i.str).join(" "));
+
+  const parts = new Map<number, { head: string[]; tail: string[] }>();
+  for (const a of anchors) parts.set(a.anchor.lineIndex, { head: [], tail: [] });
+
+  // Typical spacing between consecutive lines, for the open ends of a page (above its first
+  // transaction when there's no column-title row, and below its last).
+  const allY = segments.map((s) => s.position!);
+  const gaps: number[] = [];
+  for (let i = 1; i < allY.length; i++) if (allY[i].page === allY[i - 1].page) gaps.push(allY[i - 1].y - allY[i].y);
+  const pitch = median(gaps.filter((g) => g > 0)) || 12;
+  const reach = pitch * 1.3;
+
+  type Entry = { kind: "anchor"; y: number; id: number } | { kind: "line"; y: number; text: string } | { kind: "header"; y: number };
+  const pages = [...new Set(allY.map((p) => p.page))];
+
+  for (const page of pages) {
+    const onPage = segments.filter((s) => s.position!.page === page);
+    const header = onPage.find((s) => s.kind === "fragment" && TABLE_HEADER(s.position!.text));
+    const headerY = header ? header.position!.y : Infinity;
+
+    const entries: Entry[] = [];
+    if (header) entries.push({ kind: "header", y: headerY });
+    for (const s of onPage) {
+      const y = s.position!.y;
+      if (y >= headerY) continue; // page title, account details, column titles
+      if (s.kind === "anchor") entries.push({ kind: "anchor", y, id: s.anchor.lineIndex });
+      else {
+        const text = descriptionText(s.position!);
+        if (text) entries.push({ kind: "line", y, text });
+      }
+    }
+    entries.sort((a, b) => b.y - a.y);
+
+    // Walk the runs of wrapped lines between boundaries (header / transactions / page ends).
+    let i = 0;
+    while (i < entries.length) {
+      if (entries[i].kind !== "line") {
+        i++;
+        continue;
+      }
+      const start = i;
+      while (i < entries.length && entries[i].kind === "line") i++;
+      const run = entries.slice(start, i) as Extract<Entry, { kind: "line" }>[];
+      const above = start > 0 ? entries[start - 1] : null;
+      const below = i < entries.length ? entries[i] : null;
+      const upper = above?.kind === "anchor" ? parts.get(above.id)! : null;
+      const lower = below?.kind === "anchor" ? parts.get(below.id)! : null;
+
+      if (upper && lower) {
+        // Split at the widest gap; if every gap is the same, by whichever line is nearer.
+        const seq = [above!.y, ...run.map((r) => r.y), below!.y];
+        const g = seq.slice(1).map((y, k) => seq[k] - y);
+        const widest = Math.max(...g);
+        if (widest - Math.min(...g) < 0.5) {
+          for (const r of run) (above!.y - r.y <= r.y - below!.y ? upper.tail : lower.head).push(r.text);
+        } else {
+          const cut = g.indexOf(widest);
+          upper.tail.push(...run.slice(0, cut).map((r) => r.text));
+          lower.head.push(...run.slice(cut).map((r) => r.text));
+        }
+      } else if (lower) {
+        if (above?.kind === "header") {
+          const seq = [above.y, ...run.map((r) => r.y), below!.y];
+          const g = seq.slice(1).map((y, k) => seq[k] - y);
+          lower.head.push(...run.slice(g.indexOf(Math.max(...g))).map((r) => r.text));
+        } else {
+          // Top of a page with no column titles: only lines close enough to be part of the row.
+          const kept: string[] = [];
+          let y = below!.y;
+          for (let k = run.length - 1; k >= 0 && run[k].y - y <= reach; k--) {
+            kept.unshift(run[k].text);
+            y = run[k].y;
+          }
+          lower.head.push(...kept);
+        }
+      } else if (upper) {
+        // Bottom of a page: the last row's wrapped lines, not the page footer.
+        let y = above!.y;
+        for (const r of run) {
+          if (y - r.y > reach) break;
+          upper.tail.push(r.text);
+          y = r.y;
+        }
+      }
+    }
+  }
+  return parts;
+}
+
+export function parseStatementLines(lines: (string | PdfLine)[]): { transactions: NormalizedTransaction[]; skipped: number } {
   const debug = !!process.env.DEBUG_PDF_EXTRACTION;
 
   // Pass 1: classify every line as a transaction anchor or a plain-text fragment.
-  type Segment =
-    | { kind: "anchor"; anchor: AnchorLine }
-    | { kind: "fragment"; text: string };
-
-  const segments: Segment[] = lines.map((line) => {
+  const segments: Segment[] = lines.map((input) => {
+    const line = typeof input === "string" ? input : input.text;
+    const position = typeof input === "string" ? null : input;
     const anchor = classifyAnchor(line, 0);
-    return anchor ? { kind: "anchor" as const, anchor } : { kind: "fragment" as const, text: cleanDescription(line) };
+    return anchor
+      ? { kind: "anchor" as const, anchor, position }
+      : { kind: "fragment" as const, text: cleanDescription(line), position };
   });
   // Re-assign line indices now that we know the real order (classifyAnchor above was
   // called with a placeholder index).
@@ -194,11 +361,16 @@ export function parseStatementLines(lines: string[]): { transactions: Normalized
   // description, splitting a run between both neighbors when they both need one.
   // This recovers narrations that wrap onto their own line(s) around a transaction's
   // numeric row rather than sitting inline with it.
-  const descriptionParts = new Map<number, { head: string[]; tail: string[] }>();
-  for (const s of segments) if (s.kind === "anchor") descriptionParts.set(s.anchor.lineIndex, { head: [], tail: [] });
+  //
+  // When we know where each line sits on the page (a real PDF), wrapped lines are placed by
+  // position instead — see attachByPosition. This guessing is only the fallback.
+  const descriptionParts =
+    attachByPosition(segments) ?? new Map<number, { head: string[]; tail: string[] }>();
+  const positioned = descriptionParts.size > 0;
+  if (!positioned) for (const s of segments) if (s.kind === "anchor") descriptionParts.set(s.anchor.lineIndex, { head: [], tail: [] });
 
   let prevAnchor: AnchorLine | null = null;
-  for (let i = 0; i < segments.length; ) {
+  for (let i = 0; !positioned && i < segments.length; ) {
     const seg = segments[i];
     if (seg.kind === "anchor") {
       prevAnchor = seg.anchor;
@@ -256,17 +428,19 @@ export function parseStatementLines(lines: string[]): { transactions: Normalized
     if (/transfer|trf|nip/i.test(fullDescription) && type === "expense") type = "transfer";
     if (isCashWithdrawalDescription(fullDescription) && type === "expense") type = "withdrawal";
 
+    const rawDescription = [...parts.head, a.rawLine, ...parts.tail].join(" | ");
+    const direction = resolved.type === "income" ? "in" : "out";
     const tx: NormalizedTransaction = {
       id: randomUUID(),
       date: a.date,
       time: a.time,
-      direction: resolved.type === "income" ? "in" : "out",
+      direction,
       description: fullDescription,
-      rawDescription: [...parts.head, a.rawLine, ...parts.tail].join(" | "),
+      rawDescription,
       amount: resolved.amount,
       type,
       balance: resolved.balance,
-      merchant: guessMerchant(fullDescription),
+      ...counterpartyFields(fullDescription, rawDescription, direction, guessMerchant(fullDescription)),
       paymentMethod: null,
       paymentProcessor: null,
       category: "Uncertain",
@@ -298,16 +472,17 @@ const ACCOUNT_SECTION_HEADER = /debit count.*total debit.*opening balance/i;
 // rather than truncating almost the entire statement down to its first page.
 const MIN_ANCHORS_PER_SECTION = 5;
 
-export function isolatePrimaryAccountSection(lines: string[]): { lines: string[]; truncated: boolean } {
+export function isolatePrimaryAccountSection<T extends string | PdfLine>(lines: T[]): { lines: T[]; truncated: boolean } {
+  const textOf = (l: T) => (typeof l === "string" ? l : l.text);
   const sectionStarts = lines.reduce<number[]>((acc, line, i) => {
-    if (ACCOUNT_SECTION_HEADER.test(line)) acc.push(i);
+    if (ACCOUNT_SECTION_HEADER.test(textOf(line))) acc.push(i);
     return acc;
   }, []);
   if (sectionStarts.length < 2) return { lines, truncated: false };
 
   for (let i = 1; i < sectionStarts.length; i++) {
     const between = lines.slice(sectionStarts[i - 1], sectionStarts[i]);
-    const anchorCount = between.filter((l) => DATE_START.test(l)).length;
+    const anchorCount = between.filter((l) => DATE_START.test(textOf(l))).length;
     if (anchorCount >= MIN_ANCHORS_PER_SECTION) {
       return { lines: lines.slice(0, sectionStarts[i]), truncated: true };
     }
@@ -337,10 +512,10 @@ function extractAccountHolderName(lines: string[]): string | null {
 
 export async function extractFromPdf(buffer: Buffer): Promise<ExtractionResult> {
   const issues: ExtractionResult["issues"] = [];
-  let lines: string[] = [];
+  let rows: PdfLine[] = [];
 
   try {
-    lines = await extractPdfLines(buffer);
+    rows = await extractPdfRows(buffer);
   } catch (err) {
     console.error("PDF text extraction failed:", err);
     const name = err instanceof Error ? err.name : "";
@@ -359,6 +534,7 @@ export async function extractFromPdf(buffer: Buffer): Promise<ExtractionResult> 
     };
   }
 
+  const lines = rows.map((r) => r.text);
   if (process.env.DEBUG_PDF_EXTRACTION) {
     console.log(`\n--- DEBUG_PDF_EXTRACTION: ${lines.length} raw line(s) grouped from PDF ---`);
     lines.slice(0, 60).forEach((line, i) => console.log(`[${i}] ${line}`));
@@ -378,7 +554,7 @@ export async function extractFromPdf(buffer: Buffer): Promise<ExtractionResult> 
     };
   }
 
-  const { lines: primaryLines, truncated } = isolatePrimaryAccountSection(lines);
+  const { lines: primaryLines, truncated } = isolatePrimaryAccountSection(rows);
   if (truncated) {
     issues.push({
       level: "info",

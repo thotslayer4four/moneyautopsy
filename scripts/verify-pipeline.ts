@@ -8,7 +8,9 @@
 import fs from "fs";
 import path from "path";
 import { extractStatement } from "../src/lib/extraction";
-import { parseStatementLines, extractPdfLines, isolatePrimaryAccountSection } from "../src/lib/extraction/pdf";
+import { parseStatementLines, extractPdfLines, isolatePrimaryAccountSection, type PdfLine } from "../src/lib/extraction/pdf";
+import { parseCounterparty } from "../src/lib/extraction/counterparty";
+import { institutionFromSessionId, institutionNamed } from "../src/lib/banks";
 import { generateReportPdf } from "../src/lib/report/pdf";
 import http from "http";
 import { createSession, getSession, unlockSession, updateSessionReport } from "../src/lib/session";
@@ -172,6 +174,73 @@ async function verifyAccountSectionSplitting() {
   check("only the first account's transactions are kept", parsedB.transactions.length === 6);
 }
 
+// Builds a positioned PDF line from [x, text] pairs, the way extractPdfRows reports them.
+function pdfLine(y: number, parts: [number, string][], page = 1): PdfLine {
+  const items = parts.map(([x, str]) => ({ x, str, width: str.length * 4.5 }));
+  return { y, page, items, text: items.map((i) => i.str).join(" ") };
+}
+
+async function verifyWrappedNarrationsAndBanks() {
+  console.log("\n== wrapped narrations placed by position, and banks recognised ==");
+
+  // An OPay-style page: the date sits on a row's middle line, its narration wraps above and below.
+  // Columns: time 30, value date 110, description 170, debit 330, credit 400, balance 470, channel 540, reference 580.
+  const row = (y: number, date: string, desc: string, debit: string, credit: string, balance: string, ref: string) =>
+    pdfLine(y, [[30, `${date} 10:00:00`], [110, date], ...(desc ? ([[170, desc]] as [number, string][]) : []), [330, debit], [400, credit], [470, balance], [540, "Mobile"], [580, ref]]);
+  const centred: PdfLine[] = [
+    pdfLine(760, [[200, "Account Statement"]]),
+    pdfLine(700, [[30, "Trans. Time"], [110, "Value Date"], [170, "Description"], [330, "Debit(N)"], [400, "Credit(N)"], [470, "Balance After(N)"], [540, "Channel"], [580, "Transaction Reference"]]),
+    pdfLine(680, [[170, "Transfer from Nanshak Jesse Emmanuel | Kuda MFB |"]]),
+    row(670, "20 Nov 2026", "", "--", "150,000.00", "150,000.00", "090267261120101950013046096276"),
+    pdfLine(660, [[170, "204****276 | Payment"]]),
+    pdfLine(644, [[170, "Transfer from YAKTU EMMANUEL | First Bank"]]),
+    row(634, "01 Dec 2026", "Of Nigeria | 302****630 | FIPMBFYAKTU EMMANUEL", "--", "35,000.00", "185,000.00", "000016261201105533003222595643"),
+    row(614, "02 Dec 2026", "Transfer to ADA OKAFOR | GTBank | 0123456789", "5,000.00", "--", "180,000.00", "261202010201874763111281"),
+    pdfLine(604, [[580, "4455"]]), // a wrapped reference number, not narration
+    pdfLine(80, [[250, "Page 1 of 1"]]),
+  ];
+  const { transactions: tx } = parseStatementLines(centred);
+  check("every positioned row is parsed", tx.length === 3);
+  check(
+    "a narration wrapped above and below its date line is put back together",
+    tx[0]?.description === "Transfer from Nanshak Jesse Emmanuel | Kuda MFB | 204****276 | Payment"
+  );
+  check(
+    "a wrapped first line isn't dropped when the date line has narration of its own (bank name no longer cut)",
+    tx[1]?.description === "Transfer from YAKTU EMMANUEL | First Bank Of Nigeria | 302****630 | FIPMBFYAKTU EMMANUEL"
+  );
+  check("wrapped reference numbers and page footers never join a narration", !/4455|Page 1/.test(tx.map((t) => t.description).join(" ")));
+  check(
+    "the counterparty is split into name, bank and account",
+    tx[1]?.counterparty?.name === "YAKTU EMMANUEL" && tx[1]?.counterparty?.bank === "First Bank of Nigeria" && tx[1]?.counterparty?.account === "302****630"
+  );
+  check("the bank is never taken as the name", tx[1]?.merchant === "YAKTU EMMANUEL" && tx[0]?.merchant === "Nanshak Jesse Emmanuel" && tx[0]?.counterparty?.bank === "Kuda");
+  check("a remark that only repeats the name behind a routing code is dropped", tx[1]?.counterparty?.remark === null && tx[0]?.counterparty?.remark === "Payment");
+  check("a bank written in short ('GTBank') is still recognised", tx[2]?.counterparty?.bank === "GTBank" && tx[2]?.counterparty?.name === "ADA OKAFOR");
+
+  // A statement that prints the date on a row's FIRST line, wrapping downwards.
+  const topAligned: PdfLine[] = [
+    pdfLine(700, [[30, "Date"], [170, "Narration"], [330, "Debit"], [400, "Credit"], [470, "Balance"]]),
+    pdfLine(680, [[30, "05 Dec 2026"], [170, "Transfer to JOHN BELLO | Zenith"], [330, "8,000.00"], [400, "--"], [470, "92,000.00"]]),
+    pdfLine(670, [[170, "Bank | 1234567890"]]),
+    pdfLine(660, [[170, "| rent"]]),
+    pdfLine(644, [[30, "06 Dec 2026"], [170, "POS purchase SHOPRITE"], [330, "2,000.00"], [400, "--"], [470, "90,000.00"]]),
+  ];
+  const { transactions: top } = parseStatementLines(topAligned);
+  check(
+    "a narration wrapping below a first-line date stays with its own row",
+    top[0]?.description === "Transfer to JOHN BELLO | Zenith Bank | 1234567890 | rent" && top[1]?.description === "POS purchase SHOPRITE"
+  );
+  check("…and its bank is read from the rejoined name", top[0]?.counterparty?.bank === "Zenith Bank" && top[0]?.counterparty?.remark === "rent");
+
+  // Even when a narration did lose its start, the bank is still recognised.
+  const cut = parseCounterparty("Of Nigeria | 302****630", "… 000016261201105533003222595643", "in");
+  check("a cut-off bank name is recognised from what's left of it", cut?.bank === "First Bank of Nigeria");
+  check("the sending bank is read off a NIP session ID", institutionFromSessionId("Mobile 090267261120101950013046096276")?.name === "Kuda");
+  check("a random long number isn't taken for a session ID", institutionFromSessionId("261213010201874763111281") === null);
+  check("a microfinance bank's bare first word is not a bank (could be a person)", institutionNamed("Grace") === null && institutionNamed("Kuda MFB")?.name === "Kuda");
+}
+
 async function verifyCategorizationImprovements() {
   console.log("\n== categorization improvements (self-transfer, single-occurrence memory, recurring pattern) ==");
 
@@ -195,6 +264,20 @@ async function verifyCategorizationImprovements() {
   check(
     "a transfer to the account holder's own (reordered) name is recognized as a self-transfer",
     selfResult[0]?.category === "Transfers" && selfResult[0]?.categoryConfidence >= 0.85
+  );
+
+  // A NIP session ID starts with the sending bank's code and the date ("090267" Kuda + "261120…"),
+  // so every Kuda credit in late November once shared the same fake "phone" 09026726112 and was
+  // merged into one question. Different senders must stay separate; the same sender still groups.
+  const kudaLines = [
+    "20 Nov 2026 11:19:50 20 Nov 2026 Transfer from Nanshak Jesse Emmanuel | Kuda MFB | 204****276 -- 150,000.00 150,000.00 Mobile 090267261120101950013046096276",
+    "24 Nov 2026 09:12:03 24 Nov 2026 Transfer from Chidi Okeke | Kuda MFB | 201****111 -- 20,000.00 170,000.00 Mobile 090267261124081203019922334455",
+    "27 Nov 2026 15:00:00 27 Nov 2026 Transfer from Nanshak Jesse Emmanuel | Kuda MFB | 204****276 -- 5,000.00 175,000.00 Mobile 090267261127140000011111222233",
+  ];
+  const kudaKeys = parseStatementLines(kudaLines).transactions.map(recipientKeyFor);
+  check(
+    "credits from different senders at the same bank are never merged by their transfer references",
+    kudaKeys[0] !== kudaKeys[1] && kudaKeys[0] === kudaKeys[2]
   );
 
   // OPay funding a payment from OWealth: a credit that takes the empty wallet to exactly the
@@ -1087,6 +1170,7 @@ async function main() {
   await verifyEncryptedPdfFixture();
   await verifyAccountSectionSplitting();
   await verifyCategorizationImprovements();
+  await verifyWrappedNarrationsAndBanks();
 
   console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}`);
   process.exit(failures === 0 ? 0 : 1);

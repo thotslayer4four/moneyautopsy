@@ -86,6 +86,8 @@ export function computeIncomeCheck(
       transactionId: target.id,
       direction: "in",
       name: target.merchant ?? labelForRecipientKey(recipientKeyFor(target)),
+      bank: target.counterparty?.bank ?? null,
+      account: target.counterparty?.account ?? null,
       date: target.date,
       amount: Math.round(target.amount),
       description: target.description,

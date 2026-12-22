@@ -87,6 +87,18 @@ export type Category =
   | "Other"
   | "Uncertain";
 
+/** Who was on the other side of a transfer, as far as the narration (and its NIP reference) says. */
+export interface Counterparty {
+  name: string | null;
+  /** Everyday bank name from the NIP directory ("First Bank of Nigeria", "Kuda", "OPay"). */
+  bank: string | null;
+  bankCode: string | null;
+  /** Full or masked account number ("302****630"). */
+  account: string | null;
+  /** Whatever note came with it ("rent", "Payment"). */
+  remark: string | null;
+}
+
 /** The single normalized transaction shape every extraction adapter must produce. */
 export interface NormalizedTransaction {
   id: string;
@@ -99,6 +111,8 @@ export interface NormalizedTransaction {
   type: TransactionType;
   balance: number | null; // running balance after this transaction, if known
   merchant: string | null; // best-guess counterparty name (never a payment rail or processor)
+  /** The transfer's other side split into name, bank, account and note, when the narration has them. */
+  counterparty?: Counterparty | null;
   paymentMethod: PaymentMethod | null; // how the money moved — NOT what it was for
   paymentProcessor: string | null; // e.g. Paystack, Flutterwave — never the spending category
   category: Category;
@@ -253,6 +267,9 @@ export interface UncertainQuestion {
   transactionId: string;
   direction: "in" | "out";
   name: string;
+  /** Their bank and account, shown on a line of their own under the name ("First Bank of Nigeria · 302****630"). */
+  bank?: string | null;
+  account?: string | null;
   date: string;
   amount: number;
   description: string;
