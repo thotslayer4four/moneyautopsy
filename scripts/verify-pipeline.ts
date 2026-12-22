@@ -18,7 +18,7 @@ import { computeFinancialAnalysis } from "../src/lib/analysis";
 import { generateMockInsights } from "../src/lib/llm/mock";
 import { buildReport, shapeForStatus } from "../src/lib/report";
 import { applyNarrative, buildMoneyPlan, computeIncomeCheck, computePlanView, scenarioFigures } from "../src/lib/plan";
-import { answerFollowerIds } from "../src/lib/analysis/helpers";
+import { answerFollowerIds, recipientKeyFor } from "../src/lib/analysis/helpers";
 import { deriveType } from "../src/lib/categorization";
 import { formatNaira } from "../src/lib/format";
 import type { UserProfile } from "../src/lib/types";
@@ -195,6 +195,24 @@ async function verifyCategorizationImprovements() {
   check(
     "a transfer to the account holder's own (reordered) name is recognized as a self-transfer",
     selfResult[0]?.category === "Transfers" && selfResult[0]?.categoryConfidence >= 0.85
+  );
+
+  // OPay funding a payment from OWealth: a credit that takes the empty wallet to exactly the
+  // payment amount, then the payment itself. The credit must not read as income, and the
+  // digits inside its long transaction reference must not read as a phone number.
+  const pocketFundingLines = [
+    "13 Dec 2026 14:05:27 13 Dec 2026 Withdrawal and Payment -- 97,011.25 97,011.25 Mobile 261213010201874763111281",
+    "13 Dec 2026 14:05:28 13 Dec 2026 Transfer to ADA OKAFOR | GTBank | 0123456789 97,011.25 -- 0.00 Mobile 261213010201874763111282",
+  ];
+  const { transactions: pocketTx } = parseStatementLines(pocketFundingLines);
+  const pocketResult = await categorizeTransactions(pocketTx, { profile: PROFILE });
+  check(
+    "OPay's 'Withdrawal and Payment' credit is an own-pocket move (OWealth), not income",
+    pocketResult[0]?.direction === "in" && pocketResult[0]?.category === "Transfers" && pocketResult[0]?.subtype === "wallet_pocket"
+  );
+  check(
+    "digits inside a long transaction reference are never read as a phone number",
+    !recipientKeyFor(pocketResult[0]).startsWith("phone:") && recipientKeyFor(pocketResult[1]) !== "phone:01020187476"
   );
 
   const recurringLines = [

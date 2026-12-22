@@ -49,8 +49,11 @@ const both = (category: Category, pattern: RegExp, confidence: number, label: st
 
 const BETTING_BRANDS =
   /sporty\s?bet|\bsporty\b|bet\s?9\s?ja|betano|stake\.com|stake\s?bet|1\s?x\s?bet|betway|bet\s?king|naira\s?bet|merry\s?bet|bet\s?bonanza|premier\s?bet|supa\s?bet|bet\s?winner|22\s?bet|parimatch|melbet|betfair|betpawa|bet365|accessbet|\blotto\b|baba ijebu|nlrc/i;
-// OPay wallet pocket (OWealth); see the rule that uses it.
-const OWEALTH = /o-?wealth/i;
+// OPay wallet pocket (OWealth); see the rule that uses it. "Withdrawal and Payment" is how OPay
+// labels the credit when it pulls money out of OWealth into an empty wallet to fund a payment:
+// the wallet goes from ₦0 to exactly the payment amount, then pays it out. It names no
+// OWealth, but it's the same own-pocket move, not income.
+const OWEALTH = /o-?wealth|\bwithdrawal and payment\b/i;
 const BETTING_WORDS = /\bbetting\b|\bwager\b|sportsbook|casino|bet\s?slip|jackpot|betting wallet|\bbets?\b/i;
 
 const INVESTMENT_WORDS =
