@@ -35,6 +35,8 @@ function notCountedReason(t: NormalizedTransaction): string {
       return "It looks like money coming out of your OWealth pocket into your wallet.";
     case "pass_through":
       return "Money of the same size went out again soon after, so we treated it as passing through you.";
+    case "group_expense":
+      return "It arrived soon after a bigger payment of yours, along with similar transfers, so we guessed it was people paying you back their share.";
     case "reversal":
       return "It looks like a failed or reversed transaction coming back.";
   }
@@ -60,10 +62,14 @@ function notCountedReason(t: NormalizedTransaction): string {
 /** The biggest credits we left out of income, so a wrong call is visible and easy to undo. */
 function findNotCounted(transactions: NormalizedTransaction[]): NotCountedCredit[] {
   const credits = transactions.filter((t) => t.direction === "in");
-  const allIn = credits.reduce((s, t) => s + t.amount, 0);
+  // Measured against money that really arrived: wallet-pocket shuffling (OWealth sweeping the
+  // same naira in and out all month) can be many times larger and would bury everything.
+  const allIn = credits.filter((t) => t.subtype !== "wallet_pocket").reduce((s, t) => s + t.amount, 0);
   const floor = Math.max(MIN_CREDIT, allIn * NOT_COUNTED_SHARE);
   return credits
-    .filter((t) => !COULD_BE_INCOME.includes(t.category) && !isUserAnswered(t) && t.amount >= floor)
+    // OWealth-style pocket shuffling is the same naira moving between your own pockets all
+    // month; listing it would bury the calls that could really be wrong.
+    .filter((t) => !COULD_BE_INCOME.includes(t.category) && t.subtype !== "wallet_pocket" && !isUserAnswered(t) && t.amount >= floor)
     .sort((a, b) => b.amount - a.amount)
     .slice(0, MAX_NOT_COUNTED)
     .map((t) => ({

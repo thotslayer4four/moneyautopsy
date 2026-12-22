@@ -237,15 +237,21 @@ function attachByPosition(segments: Segment[]): Map<number, { head: string[]; ta
   for (const a of anchors) {
     let inDates = true;
     let dateEnd: number | null = null;
+    let descriptionStart: number | null = null;
     for (const item of a.position!.items) {
       if (CELL_ITEM.test(item.str)) {
         cellStarts.push(item.x);
         break;
       }
       if (inDates && DATE_ITEM.test(item.str)) dateEnd = item.x + item.width;
-      else inDates = false;
+      else {
+        inDates = false;
+        descriptionStart ??= item.x;
+      }
     }
-    if (dateEnd !== null) dateEnds.push(dateEnd);
+    // Where this row's own description begins is a hard limit: the date columns can't end past
+    // it, however wide their text measures (widths are estimates; positions are exact).
+    if (dateEnd !== null) dateEnds.push(descriptionStart !== null ? Math.min(dateEnd, descriptionStart) : dateEnd);
   }
   const left = dateEnds.length ? median(dateEnds) : -Infinity;
   const right = cellStarts.length ? Math.min(...cellStarts.filter((x) => x > left)) : Infinity;
@@ -255,36 +261,79 @@ function attachByPosition(segments: Segment[]): Map<number, { head: string[]; ta
   const parts = new Map<number, { head: string[]; tail: string[] }>();
   for (const a of anchors) parts.set(a.anchor.lineIndex, { head: [], tail: [] });
 
-  // Typical spacing between consecutive lines, for the open ends of a page (above its first
-  // transaction when there's no column-title row, and below its last).
-  const allY = segments.map((s) => s.position!);
-  const gaps: number[] = [];
-  for (let i = 1; i < allY.length; i++) if (allY[i].page === allY[i - 1].page) gaps.push(allY[i - 1].y - allY[i].y);
-  const pitch = median(gaps.filter((g) => g > 0)) || 12;
-  const reach = pitch * 1.3;
-
   type Entry = { kind: "anchor"; y: number; id: number } | { kind: "line"; y: number; text: string } | { kind: "header"; y: number };
+  const allY = segments.map((s) => s.position!);
   const pages = [...new Set(allY.map((p) => p.page))];
 
-  for (const page of pages) {
+  // Each page as a top-to-bottom list of transactions and wrapped description lines.
+  const pageEntries = pages.map((page) => {
     const onPage = segments.filter((s) => s.position!.page === page);
-    const header = onPage.find((s) => s.kind === "fragment" && TABLE_HEADER(s.position!.text));
-    const headerY = header ? header.position!.y : Infinity;
+    const anchorYs = onPage.filter((s) => s.kind === "anchor").map((s) => s.position!.y);
+    const topAnchor = anchorYs.length ? Math.max(...anchorYs) : -Infinity;
+    // Column-title rows. Only one above every transaction on the page marks where the table
+    // starts (everything above it is page title and account details). Others — a second
+    // account's table further down the same page — are skipped, never treated as a page top.
+    const headers = onPage.filter((s) => s.kind === "fragment" && TABLE_HEADER(s.position!.text));
+    const pageTop = headers.map((h) => h.position!.y).filter((y) => y > topAnchor);
+    const headerY = pageTop.length ? Math.min(...pageTop) : Infinity;
 
     const entries: Entry[] = [];
-    if (header) entries.push({ kind: "header", y: headerY });
+    if (headerY !== Infinity) entries.push({ kind: "header", y: headerY });
     for (const s of onPage) {
       const y = s.position!.y;
-      if (y >= headerY) continue; // page title, account details, column titles
+      if (y >= headerY || headers.includes(s)) continue;
       if (s.kind === "anchor") entries.push({ kind: "anchor", y, id: s.anchor.lineIndex });
       else {
         const text = descriptionText(s.position!);
         if (text) entries.push({ kind: "line", y, text });
       }
     }
-    entries.sort((a, b) => b.y - a.y);
+    return entries.sort((a, b) => b.y - a.y);
+  });
 
-    // Walk the runs of wrapped lines between boundaries (header / transactions / page ends).
+  // How far a wrapped line can sit from its row. Between two transactions, the widest gap is
+  // the row boundary and the others are spacing inside a row; the reach is halfway between the
+  // two, so at a page's open ends a line is kept with a row only if it's closer than a boundary.
+  const inside: number[] = [];
+  const between: number[] = [];
+  for (const entries of pageEntries) {
+    let last: Entry | null = null;
+    let run: number[] = [];
+    for (const e of entries) {
+      if (e.kind === "line") {
+        if (last) run.push(e.y);
+        continue;
+      }
+      if (last?.kind === "anchor" && e.kind === "anchor" && run.length > 0) {
+        const seq = [last.y, ...run, e.y];
+        const g = seq.slice(1).map((y, k) => seq[k] - y);
+        const widest = Math.max(...g);
+        between.push(widest);
+        g.splice(g.indexOf(widest), 1);
+        inside.push(...g);
+      }
+      last = e;
+      run = [];
+    }
+  }
+  const lineGaps: number[] = [];
+  for (let i = 1; i < allY.length; i++) if (allY[i].page === allY[i - 1].page && allY[i - 1].y > allY[i].y) lineGaps.push(allY[i - 1].y - allY[i].y);
+  // Row boundaries are measured at the lower quartile: a sparse page (two rows with blank space
+  // between) makes a few boundaries huge, and they mustn't stretch the reach.
+  const lowerQuartile = (xs: number[]) => [...xs].sort((a, b) => a - b)[Math.floor((xs.length - 1) / 4)];
+  const reach =
+    inside.length && between.length ? (median(inside) + lowerQuartile(between)) / 2 : (median(lineGaps) || 12) * 1.3;
+
+  // The last transaction of the previous page, which a row broken across the page break
+  // continues onto the top of the next one.
+  let previousPageLast: { head: string[]; tail: string[] } | null = null;
+  // And the start of a row that a page break cut off at the bottom, for the next page's first row.
+  let carriedHead: string[] = [];
+
+  for (const entries of pageEntries) {
+    const firstHere = entries.find((e): e is Extract<Entry, { kind: "anchor" }> => e.kind === "anchor");
+    if (firstHere && carriedHead.length) parts.get(firstHere.id)!.head.push(...carriedHead);
+    if (firstHere) carriedHead = [];
     let i = 0;
     while (i < entries.length) {
       if (entries[i].kind !== "line") {
@@ -317,25 +366,32 @@ function attachByPosition(segments: Segment[]): Map<number, { head: string[]; ta
           const g = seq.slice(1).map((y, k) => seq[k] - y);
           lower.head.push(...run.slice(g.indexOf(Math.max(...g))).map((r) => r.text));
         } else {
-          // Top of a page with no column titles: only lines close enough to be part of the row.
-          const kept: string[] = [];
+          // Top of a page with no column titles: lines close enough start the first row here;
+          // anything further up is the end of the previous page's last row, broken by the page.
+          let k = run.length - 1;
           let y = below!.y;
-          for (let k = run.length - 1; k >= 0 && run[k].y - y <= reach; k--) {
-            kept.unshift(run[k].text);
+          while (k >= 0 && run[k].y - y <= reach) {
             y = run[k].y;
+            k--;
           }
-          lower.head.push(...kept);
+          lower.head.push(...run.slice(k + 1).map((r) => r.text));
+          if (previousPageLast) previousPageLast.tail.push(...run.slice(0, k + 1).map((r) => r.text));
         }
       } else if (upper) {
-        // Bottom of a page: the last row's wrapped lines, not the page footer.
+        // Bottom of a page: lines close enough finish the last row here; anything further
+        // down starts the next page's first row, cut off by the page break.
+        let k = 0;
         let y = above!.y;
-        for (const r of run) {
-          if (y - r.y > reach) break;
-          upper.tail.push(r.text);
-          y = r.y;
+        while (k < run.length && y - run[k].y <= reach) {
+          y = run[k].y;
+          k++;
         }
+        upper.tail.push(...run.slice(0, k).map((r) => r.text));
+        carriedHead.push(...run.slice(k).map((r) => r.text));
       }
     }
+    const anchorsHere = entries.filter((e): e is Extract<Entry, { kind: "anchor" }> => e.kind === "anchor");
+    if (anchorsHere.length) previousPageLast = parts.get(anchorsHere[anchorsHere.length - 1].id)!;
   }
   return parts;
 }
@@ -464,7 +520,9 @@ export function parseStatementLines(lines: (string | PdfLine)[]): { transactions
 // account's entries are usually just the other side of the same internal transfers the
 // first account already recorded (money moving into/out of the pocket), so including both
 // double-counts every one of those movements. We keep only the first account section.
-const ACCOUNT_SECTION_HEADER = /debit count.*total debit.*opening balance/i;
+// The summary row that opens each account section — its titles in any order ("Debit Count …
+// Total Debit … Opening Balance" or "Opening Balance … Total Debit … Debit Count").
+const ACCOUNT_SECTION_HEADER = { test: (line: string) => /debit count/i.test(line) && /total debit/i.test(line) && /opening balance/i.test(line) };
 // A genuine second account section has a full table of its own transactions before it. A
 // repeat of the SAME account's header — reprinted at the top of the next page, which some
 // multi-page statements do — sits right on top of the first with little or nothing between.
@@ -496,18 +554,31 @@ export function isolatePrimaryAccountSection<T extends string | PdfLine>(lines: 
 // name — self-transfers between their own accounts — instead of leaving them Uncertain.
 const ACCOUNT_NAME_HEADER = /account\s*name/i;
 
-function extractAccountHolderName(lines: string[]): string | null {
-  const headerIndex = lines.findIndex((l) => ACCOUNT_NAME_HEADER.test(l));
-  if (headerIndex === -1 || headerIndex + 1 >= lines.length) return null;
+const plausibleName = (text: string) =>
+  /^[A-Za-z][A-Za-z .'-]{3,60}$/.test(text) && text.split(/\s+/).length >= 2 ? text : null;
 
-  const candidate = lines[headerIndex + 1];
-  // Strip a leading account/phone number, keeping just the name portion.
-  const nameOnly = candidate.replace(/^\d{6,}\s+/, "").trim();
-  // A plausible person/business name: mostly letters and spaces, 2+ words, not too long.
-  if (/^[A-Za-z][A-Za-z .'-]{3,60}$/.test(nameOnly) && nameOnly.split(/\s+/).length >= 2) {
-    return nameOnly;
+export function extractAccountHolderName(lines: (string | PdfLine)[]): string | null {
+  const headerIndex = lines.findIndex((l) => ACCOUNT_NAME_HEADER.test(typeof l === "string" ? l : l.text));
+  if (headerIndex === -1 || headerIndex + 1 >= lines.length) return null;
+  const header = lines[headerIndex];
+  const next = lines[headerIndex + 1];
+
+  // With positions: the text sitting under the "Account Name" heading, whatever else shares
+  // the line (account number, address).
+  if (typeof header !== "string" && typeof next !== "string") {
+    const heading = header.items.find((i) => ACCOUNT_NAME_HEADER.test(i.str));
+    if (heading) {
+      const under = next.items.filter((i) => Math.abs(i.x - heading.x) <= 3).map((i) => i.str.trim());
+      const name = under.length ? plausibleName(under.join(" ")) : null;
+      if (name) return name;
+    }
   }
-  return null;
+
+  const candidate = typeof next === "string" ? next : next.text;
+  // Strip a leading account/phone number, then keep the name up to whatever follows it
+  // (an account number, an address).
+  const nameOnly = candidate.replace(/^\d{6,}\s+/, "").split(/\s+\d/)[0].trim();
+  return plausibleName(nameOnly);
 }
 
 export async function extractFromPdf(buffer: Buffer): Promise<ExtractionResult> {
@@ -562,7 +633,7 @@ export async function extractFromPdf(buffer: Buffer): Promise<ExtractionResult> 
     });
   }
 
-  const accountHolderName = extractAccountHolderName(lines);
+  const accountHolderName = extractAccountHolderName(rows);
 
   const { transactions, skipped } = parseStatementLines(primaryLines);
 

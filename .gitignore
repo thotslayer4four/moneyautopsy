@@ -44,3 +44,7 @@ dev-server.log
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Real bank statements used for local debugging — never commit
+/*.pdf
+/private-statements/

@@ -130,7 +130,12 @@ export function linkGroupReimbursements(transactions: NormalizedTransaction[]): 
         sum += t.amount;
       }
       const totalOk = sum >= expense.amount * 0.25;
-      if (trimmed.length >= 2 && totalOk && trimmed.length > best.length) best = trimmed;
+      // Paying for a group, you're one of the group, so two people paying you back owe about
+      // two-thirds of the bill, not all of it. Two ₦100,000 transfers "covering" a ₦199,000
+      // payment aren't shares of it, and calling them paybacks hid what was income. (Three or
+      // more friends often round up or cover your share too, so the limit is for pairs only.)
+      const leavesYourShare = trimmed.length >= 3 || sum <= ((expense.amount * 2) / 3) * 1.05;
+      if (trimmed.length >= 2 && totalOk && leavesYourShare && trimmed.length > best.length) best = trimmed;
     }
     if (best.length < 2) continue;
 

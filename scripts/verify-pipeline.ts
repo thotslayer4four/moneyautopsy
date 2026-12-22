@@ -8,7 +8,7 @@
 import fs from "fs";
 import path from "path";
 import { extractStatement } from "../src/lib/extraction";
-import { parseStatementLines, extractPdfLines, isolatePrimaryAccountSection, type PdfLine } from "../src/lib/extraction/pdf";
+import { parseStatementLines, extractPdfLines, isolatePrimaryAccountSection, extractAccountHolderName, type PdfLine } from "../src/lib/extraction/pdf";
 import { parseCounterparty } from "../src/lib/extraction/counterparty";
 import { reconcileWithBalance } from "../src/lib/extraction/balanceCheck";
 import { forgetRememberedProfile, loadRememberedProfile, rememberProfile } from "../src/lib/rememberedProfile";
@@ -281,6 +281,71 @@ function verifyRememberedAnswers() {
     lines.length >= 10 && lines.every((l) => l.question && l.answer && !/_/.test(l.answer)) && lines.some((l) => l.answer === "stop overspending")
   );
   delete (globalThis as unknown as { window?: unknown }).window;
+}
+
+// Each of these reproduces something a real OPay statement exposed (with made-up names/amounts).
+async function verifyRealStatementLessons() {
+  console.log("\n== lessons from a real multi-page OPay statement ==");
+  const row = (y: number, page: number, date: string, desc: string, debit: string, credit: string, balance: string) =>
+    pdfLine(y, [[56, `${date} 10:00:00`], [123, date], ...(desc ? ([[164, desc]] as [number, string][]) : []), [290, debit], [331, credit], [372, balance], [421, "Mobile"], [461, "261201010100320452049625"]], page);
+  const header = (y: number, page: number) =>
+    pdfLine(y, [[56, "Trans. Time"], [123, "Value Date"], [164, "Description"], [290, "Debit"], [331, "Credit"], [372, "Balance After"], [421, "Channel"], [461, "Transaction Reference"]], page);
+
+  // The account holder's name shares its line with the account number and address.
+  const top = [
+    pdfLine(659, [[54, "Account Name"], [220, "Account Number"], [387, "Address"]]),
+    pdfLine(649, [[54, "ADA GRACE OBI"], [220, "8100000000"], [387, "12 Some Street, Jos"]]),
+  ];
+  check("the account holder's name is read even when the number and address share its line", extractAccountHolderName(top) === "ADA GRACE OBI");
+  check("…including from plain text", extractAccountHolderName(["Account Name Account Number Address", "ADA GRACE OBI 8100000000 12 Some Street"]) === "ADA GRACE OBI");
+
+  // A second account section whose summary titles come in a different order.
+  const sections = [
+    "Opening Balance Total Debit Debit Count",
+    ...Array.from({ length: 6 }, (_, i) => anchorLine(`0${i + 1} Jun 2026`, `Transfer to ${i}`, "1,000.00", `${99 - i},000.00`)),
+    "Savings Account Period: 01 Jun 2026 - 30 Jun 2026",
+    "Opening Balance Total Debit Debit Count",
+    anchorLine("10 Jun 2026", "Auto-save", "500.00", "10,000.00"),
+  ];
+  check("a second account section is found whatever order its summary titles are in", isolatePrimaryAccountSection(sections).truncated);
+
+  // Rows broken by a page break, both ways, and a second table's titles further down a page.
+  const pages: PdfLine[] = [
+    header(511, 1),
+    row(496, 1, "01 Dec 2026", "Airtime | MTN", "500.00", "--", "0.00"),
+    pdfLine(69, [[164, "Payment to FUEL STATION | OPay |"]], 1),
+    row(65, 1, "01 Dec 2026", "", "1,000.00", "--", "0.00"),
+    pdfLine(60, [[164, "9552267528 | fuel"]], 1),
+    pdfLine(45, [[164, "Transfer from BOLA ADE | First Bank"]], 1), // this row continues on page 2
+    row(749, 2, "01 Dec 2026", "Of Nigeria | 302****630", "--", "35,000.00", "35,000.00"),
+    pdfLine(734, [[164, "Transfer from CHIKE OBI | First Bank Of Nigeria |"]], 2),
+    row(725, 2, "02 Dec 2026", "200****317 | FIPMBCHIKE OBI", "--", "100,000.00", "100,000.00"),
+    pdfLine(47, [[164, "Transfer to SAM ODU | OPay |"]], 2),
+    row(42, 2, "03 Dec 2026", "", "2,000.00", "--", "0.00"),
+    pdfLine(750, [[164, "8146888099 | lunch"]], 3), // …and this row's end is on page 3
+    row(735, 3, "04 Dec 2026", "Auto-save to OWealth Balance", "1,000.00", "--", "0.00"),
+    pdfLine(720, [[164, "Transfer to JOE ISI | OPay |"]], 3),
+    row(711, 3, "05 Dec 2026", "8146888099 | loan", "5,000.00", "--", "0.00"),
+    pdfLine(600, [[51, "Savings Account"], [219, "Period:"]], 3),
+    header(560, 3), // the savings table's titles, below the wallet rows on the same page
+  ];
+  const tx = parseStatementLines(pages).transactions;
+  const d = (date: string) => tx.find((t) => t.date === date)?.description;
+  check("a row whose start is at the bottom of one page and the rest on the next is joined", d("2026-12-01") !== undefined && tx.some((t) => t.description === "Transfer from BOLA ADE | First Bank Of Nigeria | 302****630"));
+  check("a row whose end spills onto the next page gets it back", d("2026-12-03") === "Transfer to SAM ODU | OPay | 8146888099 | lunch");
+  check("…and the next page's first row doesn't take it", d("2026-12-04") === "Auto-save to OWealth Balance");
+  check("a second table's titles lower on a page don't wipe out the rows above them", d("2026-12-05") === "Transfer to JOE ISI | OPay | 8146888099 | loan");
+
+  // Two big transfers that together match a whole bill are not friends' shares of it.
+  const pair = await categorizeTransactions(
+    parseStatementLines([
+      "10 Dec 2026 15:00:00 10 Dec 2026 Transfer to FOUANI NIGERIA LIMITED | Zenith Bank | 1234567890 199,000.00 -- 1,000.00",
+      "11 Dec 2026 09:00:00 11 Dec 2026 Transfer from BOLA ADE | First Bank | 302****630 -- 100,000.00 101,000.00",
+      "12 Dec 2026 15:00:00 12 Dec 2026 Transfer from TOLU ADE | Access Bank | 001****157 -- 100,000.00 201,000.00",
+    ]).transactions,
+    { profile: PROFILE }
+  );
+  check("two transfers covering an entire bill aren't guessed to be friends paying back their share", pair.filter((t) => t.direction === "in").every((t) => t.category !== "Reimbursements"));
 }
 
 async function verifyBalanceCheck() {
@@ -1307,6 +1372,7 @@ async function main() {
   await verifyCategorizationImprovements();
   await verifyWrappedNarrationsAndBanks();
   await verifyBalanceCheck();
+  await verifyRealStatementLessons();
   verifyRememberedAnswers();
 
   console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}`);
