@@ -334,3 +334,38 @@ export function isStepAnswered(step: Step, profile: Draft): boolean {
 export function firstUnansweredIndex(profile: Draft): number {
   return steps.filter((s) => !s.skip?.(profile)).findIndex((s) => !isStepAnswered(s, profile));
 }
+
+/** The answers as "question → answer" lines, for reviewing remembered answers at a glance.
+ * Covers only the questions that apply to these answers, in the order they're asked. */
+export function summarizeAnswers(profile: Draft): { question: string; answer: string }[] {
+  const labelOf = (options: readonly Option[], value: unknown) => options.find((o) => o.value === value)?.label ?? String(value);
+  const lines: { question: string; answer: string }[] = [];
+  for (const step of steps) {
+    if (step.skip?.(profile)) continue;
+    if (step.type === "details") {
+      for (const field of visibleFields(step, profile)) {
+        const value = profile[field.key];
+        if (!hasValue(value)) continue;
+        const answer =
+          field.type === "choice"
+            ? labelOf(field.options, value)
+            : field.type === "amount"
+              ? `₦${Number(value).toLocaleString("en-NG")}`
+              : field.type === "month"
+                ? formatMonth(String(value))
+                : String(value);
+        lines.push({ question: field.label ?? step.question, answer });
+      }
+      continue;
+    }
+    const value = profile[step.key];
+    if (!hasValue(value)) continue;
+    const options = step.type === "choice" && step.dynamicOptions ? step.dynamicOptions(profile) : step.options;
+    const answer = Array.isArray(value) ? value.map((v) => labelOf(options, v)).join(", ") : labelOf(options, value);
+    lines.push({ question: step.question, answer });
+    if (step.type === "choice" && step.followUp && hasValue(profile[step.followUp.key])) {
+      lines.push({ question: step.followUp.question, answer: labelOf(step.followUp.options, profile[step.followUp.key]) });
+    }
+  }
+  return lines;
+}

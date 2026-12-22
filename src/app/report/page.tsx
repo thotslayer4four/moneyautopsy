@@ -11,6 +11,7 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { LoadingQuips } from "@/components/ui/loading-quips";
 import { Spinner } from "@/components/ui/spinner";
 import { useAutopsyStore, useStoreHydrated } from "@/lib/store";
+import { RememberedAnswersNote } from "@/components/report/remembered-answers-note";
 import type { ClientReport } from "@/lib/types";
 import { FreeReport } from "@/components/report/free-report";
 import { FullReport } from "@/components/report/full-report";
@@ -166,6 +167,7 @@ function ReportPageInner() {
           ) : (
             <FullReport report={report} onReportUpdated={handleUnlocked} />
           )}
+          <RememberedAnswersNote />
         </Container>
       </main>
     </div>

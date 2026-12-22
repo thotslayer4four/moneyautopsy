@@ -37,7 +37,8 @@ import { IconTile } from "@/components/ui/icon-tile";
 import { MoneyInput, TextInput } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ProgressBar } from "@/components/ui/progress";
-import { useAutopsyStore } from "@/lib/store";
+import { useAutopsyStore, useStoreHydrated } from "@/lib/store";
+import { forgetRememberedProfile, hasRememberedProfile, loadRememberedProfile, rememberProfile } from "@/lib/rememberedProfile";
 import { sentenceCase } from "@/lib/format";
 import type { UserProfile } from "@/lib/types";
 import { Callout } from "@/components/ui/callout";
@@ -47,6 +48,7 @@ import {
   firstUnansweredIndex,
   isStepAnswered,
   steps,
+  summarizeAnswers,
   upcomingMonths,
   visibleFields,
   type ChoiceStep,
@@ -97,8 +99,27 @@ export default function AboutYouPage() {
   const [stepIndex, setStepIndex] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const advanceTimer = useRef<number | undefined>(undefined);
+  const hydrated = useStoreHydrated();
+  // "review": a returning visitor checks remembered answers. "remember": asked, once finished,
+  // whether to keep the answers on this phone. "questions": the questionnaire itself.
+  const [view, setView] = useState<{ mode: "loading" | "review" | "questions" | "remember"; remembered: Partial<UserProfile> | null }>({
+    mode: "loading",
+    remembered: null,
+  });
+  const { mode, remembered } = view;
+  const setMode = (next: "review" | "questions" | "remember") => setView((v) => ({ ...v, mode: next }));
 
   useEffect(() => () => window.clearTimeout(advanceTimer.current), []);
+
+  // Offer remembered answers only on a fresh start — never over answers given in this visit.
+  useEffect(() => {
+    if (!hydrated || mode !== "loading") return;
+    const saved = Object.keys(useAutopsyStore.getState().profile).length === 0 ? loadRememberedProfile() : null;
+    // localStorage only exists in the browser, so it can't be read during the server render;
+    // this effect is where the page first syncs with it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setView({ mode: saved ? "review" : "questions", remembered: saved });
+  }, [hydrated, mode]);
 
   // Steps can drop out depending on earlier answers (no "primary source" question when only
   // one source was picked), so progress is measured over what is actually shown.
@@ -132,7 +153,40 @@ export default function AboutYouPage() {
       setNotice(`Something in your answers didn't validate (${field}). Go back and re-select it.`);
       return;
     }
+    // Already chose to be remembered: keep the saved copy current. Otherwise, ask once.
+    if (hasRememberedProfile()) {
+      rememberProfile(parsed.data as UserProfile);
+      router.push("/upload");
+      return;
+    }
+    setMode("remember");
+  }
+
+  function finishRemembering(remember: boolean) {
+    const parsed = userProfileSchema.safeParse(useAutopsyStore.getState().profile);
+    if (remember && parsed.success) rememberProfile(parsed.data as UserProfile);
+    else forgetRememberedProfile();
     router.push("/upload");
+  }
+
+  function continueWithRemembered(edit: boolean) {
+    if (!remembered) return;
+    setProfile(remembered);
+    // A question added since they were saved, or a date that has since passed, is asked now.
+    const missing = firstUnansweredIndex(remembered);
+    if (edit || missing !== -1) {
+      setStepIndex(edit ? 0 : missing);
+      if (!edit) setNotice("We've added a question since you last came. Answer it and you're done.");
+      setMode("questions");
+      return;
+    }
+    router.push("/upload");
+  }
+
+  function startFresh() {
+    forgetRememberedProfile();
+    setStepIndex(0);
+    setView({ mode: "questions", remembered: null });
   }
 
   function goBack() {
@@ -146,6 +200,24 @@ export default function AboutYouPage() {
   function advanceSoon() {
     window.clearTimeout(advanceTimer.current);
     advanceTimer.current = window.setTimeout(goNext, ADVANCE_DELAY_MS);
+  }
+
+  if (mode === "loading") return <div className="min-h-dvh" />;
+
+  if (mode === "review" && remembered) {
+    return (
+      <Screen>
+        <ReviewRemembered profile={remembered} onContinue={() => continueWithRemembered(false)} onEdit={() => continueWithRemembered(true)} onForget={startFresh} />
+      </Screen>
+    );
+  }
+
+  if (mode === "remember") {
+    return (
+      <Screen>
+        <AskToRemember onAnswer={finishRemembering} />
+      </Screen>
+    );
   }
 
   return (
@@ -206,6 +278,89 @@ export default function AboutYouPage() {
         </Container>
       </main>
     </div>
+  );
+}
+
+function Screen({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <SiteHeader />
+      <main className="flex flex-1 items-center justify-center py-12">
+        <Container size="narrow" className="flex flex-col gap-8">
+          {children}
+        </Container>
+      </main>
+    </div>
+  );
+}
+
+/** A returning visitor's remembered answers, to confirm rather than re-type. */
+function ReviewRemembered({
+  profile,
+  onContinue,
+  onEdit,
+  onForget,
+}: {
+  profile: Partial<UserProfile>;
+  onContinue: () => void;
+  onEdit: () => void;
+  onForget: () => void;
+}) {
+  const lines = summarizeAnswers(profile);
+  return (
+    <>
+      <div className="flex flex-col gap-4">
+        <IconTile icon={Sparkles} />
+        <div className="flex flex-col gap-2">
+          <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">Welcome back. Are these still right?</h1>
+          <p className="text-base text-foreground-secondary">
+            These are the answers you asked us to remember on this phone. Income and living situations change, so give
+            them a quick look.
+          </p>
+        </div>
+      </div>
+      <dl className="flex flex-col divide-y divide-border rounded-lg border border-border">
+        {lines.map((l) => (
+          <div key={l.question} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:justify-between sm:gap-6">
+            <dt className="text-sm text-foreground-secondary">{l.question}</dt>
+            <dd className="text-sm font-medium sm:text-right">{sentenceCase(l.answer)}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={onContinue}>Yes, continue</Button>
+        <Button variant="secondary" onClick={onEdit}>
+          Change some answers
+        </Button>
+      </div>
+      <Button variant="ghost" onClick={onForget} className="self-start">
+        Forget these and start fresh
+      </Button>
+    </>
+  );
+}
+
+/** Asked once, after the last question: keep these answers on this phone for next time? */
+function AskToRemember({ onAnswer }: { onAnswer: (remember: boolean) => void }) {
+  return (
+    <>
+      <div className="flex flex-col gap-4">
+        <IconTile icon={KeyRound} />
+        <div className="flex flex-col gap-2">
+          <h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">Remember these answers on this phone?</h1>
+          <p className="text-base text-foreground-secondary">
+            Next time, you&apos;ll just check them instead of answering everything again. They stay on this phone only,
+            never on our servers, and you can forget them any time. If others use this phone, you may prefer not to.
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button onClick={() => onAnswer(true)}>Yes, remember them</Button>
+        <Button variant="secondary" onClick={() => onAnswer(false)}>
+          No, don&apos;t
+        </Button>
+      </div>
+    </>
   );
 }
 

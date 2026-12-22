@@ -10,6 +10,9 @@ import path from "path";
 import { extractStatement } from "../src/lib/extraction";
 import { parseStatementLines, extractPdfLines, isolatePrimaryAccountSection, type PdfLine } from "../src/lib/extraction/pdf";
 import { parseCounterparty } from "../src/lib/extraction/counterparty";
+import { reconcileWithBalance } from "../src/lib/extraction/balanceCheck";
+import { forgetRememberedProfile, loadRememberedProfile, rememberProfile } from "../src/lib/rememberedProfile";
+import { summarizeAnswers } from "../src/app/about-you/steps";
 import { institutionFromSessionId, institutionNamed } from "../src/lib/banks";
 import { generateReportPdf } from "../src/lib/report/pdf";
 import http from "http";
@@ -240,6 +243,89 @@ async function verifyWrappedNarrationsAndBanks() {
   check("the sending bank is read off a NIP session ID", institutionFromSessionId("Mobile 090267261120101950013046096276")?.name === "Kuda");
   check("a random long number isn't taken for a session ID", institutionFromSessionId("261213010201874763111281") === null);
   check("a microfinance bank's bare first word is not a bank (could be a person)", institutionNamed("Grace") === null && institutionNamed("Kuda MFB")?.name === "Kuda");
+}
+
+function verifyRememberedAnswers() {
+  console.log("\n== About You answers remembered on this device (only when asked) ==");
+  const store = new Map<string, string>();
+  const localStorage = {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  };
+  (globalThis as unknown as { window: unknown }).window = { localStorage };
+
+  check("nothing is remembered unless the person chose it", loadRememberedProfile() === null);
+  rememberProfile(PROFILE);
+  check("remembered answers come back exactly as given", JSON.stringify(loadRememberedProfile()) === JSON.stringify(PROFILE));
+
+  const key = [...store.keys()][0];
+  const saved = JSON.parse(store.get(key)!);
+  store.set(key, JSON.stringify({ ...saved, savedAt: Date.now() - 200 * 24 * 60 * 60 * 1000 }));
+  check("answers older than about six months are forgotten, not reused", loadRememberedProfile() === null && store.size === 0);
+
+  rememberProfile({ ...PROFILE, expensesCovered: ["rent"], rentAmount: 600000, rentFrequency: "yearly", rentNextDue: "2020-01" } as UserProfile);
+  const withPastDate = loadRememberedProfile();
+  check("a due date that has already passed is dropped, so it's asked again", !!withPastDate && withPastDate.rentNextDue === undefined && withPastDate.rentAmount === 600000);
+
+  store.set(key, "{not json");
+  check("a damaged saved copy is cleared, never crashes the page", loadRememberedProfile() === null && store.size === 0);
+
+  rememberProfile(PROFILE);
+  forgetRememberedProfile();
+  check("'forget' really removes them", loadRememberedProfile() === null);
+
+  const lines = summarizeAnswers(PROFILE);
+  check(
+    "the review screen lists each answered question with a readable answer",
+    lines.length >= 10 && lines.every((l) => l.question && l.answer && !/_/.test(l.answer)) && lines.some((l) => l.answer === "stop overspending")
+  );
+  delete (globalThis as unknown as { window?: unknown }).window;
+}
+
+async function verifyBalanceCheck() {
+  console.log("\n== money in vs money out settled by the running balance ==");
+
+  // A "Money In | Money Out" layout (Kuda-style): the parser assumes debit comes first, so on
+  // its own it reads every row the wrong way round.
+  const moneyInFirst = [
+    "01 Dec 2026 Salary ACME LTD 100,000.00 -- 100,000.00",
+    "02 Dec 2026 Transfer to ADA OBI -- 20,000.00 80,000.00",
+    "03 Dec 2026 Airtime MTN -- 5,000.00 75,000.00",
+    "04 Dec 2026 Transfer from TUNDE ALLI 10,000.00 -- 85,000.00",
+  ];
+  const raw = parseStatementLines(moneyInFirst).transactions;
+  check("(without the balance check, a money-in-first layout really is read backwards)", raw[0]?.direction === "out" && raw[1]?.direction === "in");
+  const fixed = reconcileWithBalance(raw);
+  check(
+    "a money-in-first layout is read the right way round, including the first row the balance can't prove",
+    fixed.columnsSwapped && fixed.transactions.map((t) => t.direction).join(",") === "in,out,out,in"
+  );
+  check("a corrected row's type follows its direction", fixed.transactions[0].type === "income" && fixed.transactions[1].type === "transfer");
+
+  const newestFirst = reconcileWithBalance(parseStatementLines([...moneyInFirst].reverse()).transactions);
+  check(
+    "it works on statements listed newest-first too",
+    newestFirst.columnsSwapped && newestFirst.transactions.map((t) => t.direction).join(",") === "in,out,out,in"
+  );
+
+  // A correct statement with one misread row: only that row changes.
+  const oneOff = parseStatementLines([
+    "01 Dec 2026 Opening transfer from ADA -- 100,000.00 100,000.00",
+    "02 Dec 2026 Transfer to BOLA 20,000.00 -- 80,000.00",
+    "03 Dec 2026 Odd row -- 5,000.00 75,000.00", // printed as a credit, but the balance fell
+    "04 Dec 2026 Transfer from TUNDE 10,000.00 -- 85,000.00".replace("10,000.00 --", "-- 10,000.00"),
+  ]).transactions;
+  const oneFixed = reconcileWithBalance(oneOff);
+  check("a single row that contradicts the balance is corrected, and only that row", !oneFixed.columnsSwapped && oneFixed.corrected === 1 && oneFixed.transactions[2].direction === "out");
+
+  // Rows the balance can't speak for are left exactly as read.
+  const noChain = parseStatementLines([
+    "05 Aug 2026 Transfer to A | Bank | 1 3,750.00 -- 0.00",
+    "05 Aug 2026 Transfer to B | Bank | 2 5,350.00 -- 0.00",
+    "06 Aug 2026 Transfer to C | Bank | 3 1,000.00 -- 0.00",
+  ]).transactions;
+  check("statements whose balances don't chain are left untouched", reconcileWithBalance(noChain).corrected === 0);
 }
 
 async function verifyCategorizationImprovements() {
@@ -1220,6 +1306,8 @@ async function main() {
   await verifyAccountSectionSplitting();
   await verifyCategorizationImprovements();
   await verifyWrappedNarrationsAndBanks();
+  await verifyBalanceCheck();
+  verifyRememberedAnswers();
 
   console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}`);
   process.exit(failures === 0 ? 0 : 1);
