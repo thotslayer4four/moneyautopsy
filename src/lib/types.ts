@@ -307,6 +307,23 @@ export interface IncomeCheck {
   /** Spending is well above the income we can confirm, so smaller credits are asked about too. */
   overspending: boolean;
   questions: IncomeQuestion[];
+  /** Big credits we decided were NOT income (own transfers, savings, loans, refunds…), shown so
+   * a wrong rule costs one tap to undo instead of silently shrinking the plan. */
+  notCounted?: NotCountedCredit[];
+}
+
+/** A credit left out of income, and why — so the person can say "no, that was income". */
+export interface NotCountedCredit {
+  transactionId: string;
+  name: string;
+  bank: string | null;
+  account: string | null;
+  date: string;
+  amount: number;
+  rawDescription: string;
+  category: Category;
+  /** Why we left it out, in plain words. */
+  reason: string;
 }
 
 export interface UnusualTransaction {

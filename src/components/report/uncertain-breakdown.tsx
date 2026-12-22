@@ -8,7 +8,7 @@ import { Callout } from "@/components/ui/callout";
 import { SecondaryCard } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { INFLOW_EDITABLE_CATEGORIES, OUTFLOW_EDITABLE_CATEGORIES, optionLabel } from "@/lib/categorization/categories";
-import type { Category, ClientReport, IncomeQuestion, Report, UncertainQuestion } from "@/lib/types";
+import type { Category, ClientReport, IncomeQuestion, NotCountedCredit, Report, UncertainQuestion } from "@/lib/types";
 
 type Direction = "in" | "out";
 
@@ -36,6 +36,7 @@ export function UncertainBreakdown({
 }) {
   const questions = breakdown?.questions ?? [];
   const incomeQuestions = incomeCheck?.questions ?? [];
+  const notCounted = incomeCheck?.notCounted ?? [];
   // A credit that is asked about as possible income isn't asked about twice.
   const askedAsIncome = new Set(incomeQuestions.flatMap((q) => q.coversTransactionIds));
   const outQuestions = questions.filter((q) => q.direction === "out");
@@ -74,9 +75,9 @@ export function UncertainBreakdown({
     refreshTimer.current = window.setTimeout(refreshNarrative, REFRESH_DEBOUNCE_MS);
   }
 
-  if (questions.length === 0 && notAskedCount === 0 && incomeQuestions.length === 0) return null;
+  if (questions.length === 0 && notAskedCount === 0 && incomeQuestions.length === 0 && notCounted.length === 0) return null;
 
-  async function handleLabel(question: UncertainQuestion, category: Category) {
+  async function handleLabel(question: { transactionId: string }, category: Category) {
     setSavingKey(question.transactionId);
     setError(null);
     setEffect(null);
@@ -91,7 +92,8 @@ export function UncertainBreakdown({
       const next = json.report as ClientReport;
       onReportUpdated(next);
       scheduleRefresh();
-      if (incomeQuestions.some((q) => q.transactionId === question.transactionId)) {
+      const aboutIncome = [...incomeQuestions, ...notCounted].some((q) => q.transactionId === question.transactionId);
+      if (aboutIncome) {
         setEffect(describeIncomeAnswer(category, planIncome ?? null, next.status === "unlocked" ? (next.moneyPlan?.income.monthly ?? null) : null));
       }
     } catch (e) {
@@ -137,6 +139,8 @@ export function UncertainBreakdown({
         onLabel={handleLabel}
       />
 
+      <NotCountedList items={notCounted} savingKey={savingKey} onLabel={handleLabel} />
+
       <QuestionList title="Sent" direction="out" items={outQuestions} savingKey={savingKey} onLabel={handleLabel} />
 
       <QuestionList
@@ -180,7 +184,7 @@ function describeIncomeAnswer(category: Category, before: number | null, after: 
  * certain, including the account number and name exactly as the statement printed them.
  */
 /** Their bank and account on a line of their own, so a bank is never read as part of the name. */
-function BankLine({ question }: { question: UncertainQuestion }) {
+function BankLine({ question }: { question: { bank?: string | null; account?: string | null } }) {
   const text = [question.bank, question.account].filter(Boolean).join(" · ");
   return text ? <span className="text-xs text-foreground-muted">{text}</span> : null;
 }
@@ -254,6 +258,60 @@ function QuestionList({
                   the same person will follow your answer.
                 </p>
               )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The big credits we decided were not income, each with why. Rules can be wrong — a bank that
+ * prints your name on every transfer once made strangers' payments look like your own — so
+ * anything that shrinks the income the plan works from is shown, and one tap puts it back.
+ */
+function NotCountedList({
+  items,
+  savingKey,
+  onLabel,
+}: {
+  items: NotCountedCredit[];
+  savingKey: string | null;
+  onLabel: (question: { transactionId: string }, category: Category) => void;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="flex items-center gap-2 text-sm font-medium text-foreground-secondary">
+        <ArrowDownLeft size={16} className="text-accent" aria-hidden />
+        Not counted as income
+      </p>
+      <p className="max-w-prose text-xs leading-5 text-foreground-muted">
+        We treated these as money moving rather than money earned. If one of them was really income, tell us and
+        we&apos;ll count it.
+      </p>
+      <ul className="flex flex-col divide-y divide-border">
+        {items.map((c) => {
+          const saving = savingKey === c.transactionId;
+          return (
+            <li key={c.transactionId} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="break-words text-sm font-medium">{c.name}</span>
+                  <BankLine question={c} />
+                  <span className="text-xs tabular-nums text-foreground-muted">
+                    {formatNaira(c.amount)} · {formatDate(c.date)}
+                  </span>
+                  <span className="text-xs text-foreground-secondary">{c.reason}</span>
+                </div>
+                <Button variant="secondary" onClick={() => onLabel(c, "Income")} disabled={saving}>
+                  {saving ? "Saving…" : "This was income"}
+                </Button>
+              </div>
+              <p className="whitespace-pre-wrap break-words border-l-2 border-border pl-3 text-xs leading-5 text-foreground-secondary">
+                {cleanNarration(c.rawDescription)}
+              </p>
             </li>
           );
         })}

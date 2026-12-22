@@ -22,6 +22,7 @@ import { buildReport, shapeForStatus } from "../src/lib/report";
 import { applyNarrative, buildMoneyPlan, computeIncomeCheck, computePlanView, scenarioFigures } from "../src/lib/plan";
 import { answerFollowerIds, recipientKeyFor } from "../src/lib/analysis/helpers";
 import { deriveType } from "../src/lib/categorization";
+import { namesSelfAfterToFrom, withoutOwnName } from "../src/lib/categorization/selfTransfer";
 import { formatNaira } from "../src/lib/format";
 import type { UserProfile } from "../src/lib/types";
 
@@ -296,6 +297,28 @@ async function verifyCategorizationImprovements() {
   check(
     "digits inside a long transaction reference are never read as a phone number",
     !recipientKeyFor(pocketResult[0]).startsWith("phone:") && recipientKeyFor(pocketResult[1]) !== "phone:01020187476"
+  );
+
+  // Access Bank appends the beneficiary's name — the account holder's own — to transfers it sends.
+  // Someone else paying you must not read as a transfer to yourself (it hid real income).
+  const beneficiaryNamed = parseStatementLines([
+    "12 Dec 2026 15:57:18 12 Dec 2026 Transfer from NANA HAUWA OKAFOR | Access Bank | 001****157 | MOBILE TRF TO PAY Apk website FWANGSHAK JARED EMMANUEL -- 100,000.00 100,000.00 Mobile 000014261212155718216418834742",
+  ]).transactions;
+  const beneficiaryResult = await categorizeTransactions(beneficiaryNamed, { accountHolderName: "FWANGSHAK JARED EMMANUEL", profile: PROFILE });
+  check(
+    "a credit from someone else that names you as the beneficiary is not a self-transfer",
+    beneficiaryResult[0]?.subtype !== "own_account" && beneficiaryResult[0]?.category !== "Transfers"
+  );
+
+  check(
+    "your own name is taken out before keyword rules read a narration, but a stranger sharing one name keeps theirs",
+    withoutOwnName("MOBILE TRF TO PAY website FWANGSHAK JARED EMMANUEL", "FWANGSHAK JARED EMMANUEL") === "MOBILE TRF TO PAY website" &&
+      withoutOwnName("Transfer to EMMANUEL OKON | rent", "FWANGSHAK JARED EMMANUEL") === "Transfer to EMMANUEL OKON | rent"
+  );
+  check(
+    "in free text, only your name right after 'to'/'from' makes it a transfer to yourself",
+    namesSelfAfterToFrom("NIP TRANSFER FROM EMMANUEL FWANGSHAK JARED", "FWANGSHAK JARED EMMANUEL") &&
+      !namesSelfAfterToFrom("NIP CR ADA OBI FWANGSHAK JARED EMMANUEL", "FWANGSHAK JARED EMMANUEL")
   );
 
   const recurringLines = [
@@ -855,6 +878,32 @@ async function verifyIncomeCheck() {
   check("it is one question covering all three credits, worth ₦630,000", chidi?.count === 3 && chidi.total === 630000 && chidi.followers === 2);
   check("it says how much of the money in it is", (chidi?.sharePercent ?? 0) >= 90);
   check("a ₦6,000 credit is too small to ask about", !check1?.questions.some((q) => q.total === 6000));
+
+  // A big credit we decided was NOT income is shown with why, so a wrong rule is one tap to undo.
+  const ownMove = {
+    ...a.txs.find((t) => t.direction === "in")!,
+    id: "own-move",
+    amount: 150000,
+    category: "Transfers" as const,
+    subtype: "own_account",
+    categoryReason: "moving money to/from your own name",
+  };
+  const withOwn = [...a.txs, ownMove];
+  const ownCheck = computeIncomeCheck(withOwn, lowIncomeProfile, computeFinancialAnalysis(withOwn, lowIncomeProfile));
+  check(
+    "a big credit left out of income is listed with the reason, so a wrong call can be undone",
+    ownCheck?.notCounted?.[0]?.transactionId === "own-move" && /your own name/.test(ownCheck.notCounted[0].reason)
+  );
+  const ownAnswered = withOwn.map((t) => (t.id === "own-move" ? { ...t, category: "Income" as const, subtype: null, categoryReason: "you told us what this money was" } : t));
+  check(
+    "once you say it was income, it leaves that list",
+    !computeIncomeCheck(ownAnswered, lowIncomeProfile, computeFinancialAnalysis(ownAnswered, lowIncomeProfile))?.notCounted?.some((c) => c.transactionId === "own-move")
+  );
+  const onlyMoved = [ownMove, ...a.txs.filter((t) => t.direction === "out")];
+  check(
+    "even when no credit at all counts as income, the left-out ones are still shown",
+    computeIncomeCheck(onlyMoved, lowIncomeProfile, computeFinancialAnalysis(onlyMoved, lowIncomeProfile))?.notCounted?.length === 1
+  );
   check("the effect is previewed, and the plan no longer hangs on the ₦25,000 dropdown: it already leans on the average of what arrived (₦227,000) until confirmed", !!chidi && chidi.monthlyBefore === 227000 && chidi.monthlyAfter === 225000 && a.plan?.income.basis === "estimated");
 
   // The categorizer already recognises regular same-sender deposits as income; those aren't re-asked.

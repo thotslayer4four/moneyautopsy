@@ -118,7 +118,8 @@ export function FullReport({
 
   const ub = report.uncertainBreakdown;
   const uncertainItems = (ub?.topRecipients?.length ?? 0) + (ub?.incomingSenders?.length ?? 0);
-  const incomeQuestionCount = report.incomeCheck?.questions.length ?? 0;
+  // Income questions, plus the big credits we left out of income (shown so a wrong call can be undone).
+  const incomeQuestionCount = (report.incomeCheck?.questions.length ?? 0) + (report.incomeCheck?.notCounted?.length ?? 0);
   const hasUncertain = uncertainItems + (ub?.largestTransactions?.length ?? 0) + incomeQuestionCount > 0;
   // Answering these sharpens everything else, so when there are any they lead the Summary. Decided
   // once, so answering the last one doesn't make the card jump tabs and lose its "Done" note.

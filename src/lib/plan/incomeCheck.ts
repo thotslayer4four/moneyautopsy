@@ -1,4 +1,4 @@
-import type { Category, FinancialAnalysis, IncomeCheck, IncomeQuestion, NormalizedTransaction, UserProfile } from "@/lib/types";
+import type { Category, FinancialAnalysis, IncomeCheck, IncomeQuestion, NormalizedTransaction, NotCountedCredit, UserProfile } from "@/lib/types";
 import { computeFinancialAnalysis } from "@/lib/analysis";
 import { answerFollowerIds, isStrongRecipientKey, isUserAnswered, labelForRecipientKey, periodInMonths, recipientKeyFor } from "@/lib/analysis/helpers";
 import { deriveType } from "@/lib/categorization";
@@ -21,6 +21,63 @@ const MAX_QUESTIONS = 4;
 const MAX_QUESTIONS_WHEN_OVERSPENDING = 5;
 /** Never worth a person's time below this. */
 const MIN_CREDIT = 5_000;
+
+/** How many left-out credits to show, and the smallest share of all money in worth showing. */
+const MAX_NOT_COUNTED = 5;
+const NOT_COUNTED_SHARE = 0.05;
+
+/** Why a credit was left out of income, in the person's terms. */
+function notCountedReason(t: NormalizedTransaction): string {
+  switch (t.subtype) {
+    case "own_account":
+      return "It came from your own name, so we treated it as your money moving between your accounts.";
+    case "wallet_pocket":
+      return "It looks like money coming out of your OWealth pocket into your wallet.";
+    case "pass_through":
+      return "Money of the same size went out again soon after, so we treated it as passing through you.";
+    case "reversal":
+      return "It looks like a failed or reversed transaction coming back.";
+  }
+  switch (t.category) {
+    case "Savings":
+    case "Investments":
+      return "It looks like your own money coming back from savings or investments.";
+    case "Loans":
+      return "It looks like a loan, or someone repaying one.";
+    case "Refunds":
+      return "It looks like a refund.";
+    case "Reimbursements":
+      return "It looks like someone paying you back for something.";
+    case "Betting":
+      return "It looks like betting winnings, which we don't count as income.";
+    case "Transfers":
+      return "It looks like money moving between your own accounts.";
+    default:
+      return `We counted it as ${t.category.toLowerCase()}, not income.`;
+  }
+}
+
+/** The biggest credits we left out of income, so a wrong call is visible and easy to undo. */
+function findNotCounted(transactions: NormalizedTransaction[]): NotCountedCredit[] {
+  const credits = transactions.filter((t) => t.direction === "in");
+  const allIn = credits.reduce((s, t) => s + t.amount, 0);
+  const floor = Math.max(MIN_CREDIT, allIn * NOT_COUNTED_SHARE);
+  return credits
+    .filter((t) => !COULD_BE_INCOME.includes(t.category) && !isUserAnswered(t) && t.amount >= floor)
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, MAX_NOT_COUNTED)
+    .map((t) => ({
+      transactionId: t.id,
+      name: t.merchant ?? labelForRecipientKey(recipientKeyFor(t)),
+      bank: t.counterparty?.bank ?? null,
+      account: t.counterparty?.account ?? null,
+      date: t.date,
+      amount: Math.round(t.amount),
+      rawDescription: t.rawDescription,
+      category: t.category,
+      reason: notCountedReason(t),
+    }));
+}
 
 export function isOverspending(analysis: FinancialAnalysis): boolean {
   const spending = analysis.outflowSplit.spent + analysis.outflowSplit.support + analysis.outflowSplit.uncertain;
@@ -47,7 +104,9 @@ export function computeIncomeCheck(
   analysis: FinancialAnalysis
 ): IncomeCheck | null {
   const realInflow = transactions.filter((t) => t.direction === "in" && COULD_BE_INCOME.includes(t.category)).reduce((s, t) => s + t.amount, 0);
-  if (realInflow <= 0) return null;
+  // When EVERY credit was left out, that's exactly when the person most needs to see why.
+  const notCounted = findNotCounted(transactions);
+  if (realInflow <= 0) return notCounted.length > 0 ? { realInflow: 0, overspending: isOverspending(analysis), questions: [], notCounted } : null;
 
   const overspending = isOverspending(analysis);
   const threshold = (overspending ? HEAVY_SHARE_WHEN_OVERSPENDING : HEAVY_SHARE) * realInflow;
@@ -106,5 +165,7 @@ export function computeIncomeCheck(
 
   questions.sort((a, b) => b.total - a.total);
   const kept = questions.slice(0, overspending ? MAX_QUESTIONS_WHEN_OVERSPENDING : MAX_QUESTIONS);
-  return kept.length > 0 ? { realInflow: Math.round(realInflow), overspending, questions: kept } : null;
+  return kept.length > 0 || notCounted.length > 0
+    ? { realInflow: Math.round(realInflow), overspending, questions: kept, notCounted }
+    : null;
 }

@@ -8,7 +8,7 @@ import type {
 import { matchSignal, isLikelyBankFee, type SignalContext } from "./signals";
 import { detectPaymentMethod, detectPaymentProcessor, isTransferRail, resolveMerchant } from "./channels";
 import { extractRecipientKey } from "./recipientKey";
-import { isSelfTransfer } from "./selfTransfer";
+import { isSelfTransfer, namesSelfAfterToFrom, withoutOwnName } from "./selfTransfer";
 import { pairReversals, linkGroupReimbursements, linkPassThroughs } from "./postPasses";
 import { isCashWithdrawalDescription } from "@/lib/extraction/normalize";
 import { mean, stddev, daysBetween } from "@/lib/analysis/helpers";
@@ -132,9 +132,16 @@ function applyPrimarySignals(
   accountHolderName: string | null | undefined,
   profile: UserProfile | null
 ): NormalizedTransaction {
-  const text = [tx.rawDescription, tx.description, tx.merchant ?? ""].join(" ");
+  const fullText = [tx.rawDescription, tx.description, tx.merchant ?? ""].join(" ");
 
-  if (isSelfTransfer(text, accountHolderName)) {
+  // Compare the account holder's name with the OTHER side only. Banks often append the
+  // beneficiary's name to a narration ("Transfer from ADA | Access Bank | … | <your name>"), so
+  // finding your name somewhere in it says nothing — only a sender/recipient who IS you does.
+  const otherSide = tx.counterparty?.name ?? tx.merchant;
+  const toOrFromSelf = otherSide ? isSelfTransfer(otherSide, accountHolderName) : namesSelfAfterToFrom(fullText, accountHolderName);
+  // Every keyword rule below reads the narration without the holder's own name in it.
+  const text = withoutOwnName(fullText, accountHolderName);
+  if (toOrFromSelf) {
     return {
       ...tx,
       category: "Transfers",
