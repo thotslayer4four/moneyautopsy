@@ -13,6 +13,16 @@ export interface SessionRecord {
   /** The model's wording for the Money Plan, kept so the plan can be rebuilt from corrected
    * numbers without another model call. Null when the plan runs on its deterministic wording. */
   planNarrative: PlanNarrative | null;
+  /** A discount code accepted on the paywall, and the price it gives. Absent at full price. */
+  discount?: { code: string; amountKobo: number } | null;
+  /** Every payment started for this report, by provider reference, with the amount it asked
+   * for. Lets the webhook and verify unlock on whichever checkout was actually paid. */
+  checkouts?: Record<string, { amountKobo: number; code: string | null }>;
+}
+
+/** Payment references are `<report id>_<suffix>` (older ones were the bare report id). */
+export function reportIdFromReference(reference: string): string {
+  return reference.split("_")[0];
 }
 
 const TTL_MS = 2 * 60 * 60 * 1000; // 2 hours — this is a one-time autopsy, not a saved account.
@@ -118,6 +128,18 @@ export async function unlockSession(id: string): Promise<SessionRecord | undefin
   if (!record) return undefined;
   record.status = "unlocked";
   record.report.status = "unlocked";
+  await write(id, record);
+  return record;
+}
+
+/** Applies a change to a session's payment fields (discount, checkouts) and saves it. */
+export async function updateSessionPayment(
+  id: string,
+  change: (record: SessionRecord) => void
+): Promise<SessionRecord | undefined> {
+  const record = await read(id);
+  if (!record) return undefined;
+  change(record);
   await write(id, record);
   return record;
 }

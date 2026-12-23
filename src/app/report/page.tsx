@@ -33,12 +33,12 @@ function ReportPageInner() {
   const storedReport = useAutopsyStore((s) => s.report);
   const setReport = useAutopsyStore((s) => s.setReport);
 
-  // The Paystack reference *is* the report id (see /api/payment/paystack/initialize), so
-  // when we're returning from checkout, the URL is the authoritative source — client-side
+  // The Paystack reference starts with the report id (`<id>_<suffix>`, see
+  // /api/payment/checkout), so when we're returning from checkout, the URL is the authoritative source — client-side
   // state (sessionStorage) isn't guaranteed to survive every browser's redirect round trip
   // to an external payment page and back (new tab, private browsing, etc.).
   const referenceFromUrl = searchParams.get("reference") || searchParams.get("trxref");
-  const reportId = referenceFromUrl || storeReportId;
+  const reportId = (referenceFromUrl ? referenceFromUrl.split("_")[0] : null) || storeReportId;
 
   const [report, setLocalReport] = useState<ClientReport | null>(storedReport);
   const [loading, setLoading] = useState(!storedReport);
@@ -85,7 +85,11 @@ function ReportPageInner() {
     const interval = setInterval(async () => {
       attempts += 1;
       try {
-        const res = await fetch(`/api/payment/verify/${reportId}`, { method: "POST" });
+        const res = await fetch(`/api/payment/verify/${reportId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ reference: referenceFromUrl }),
+        });
         if (res.ok) {
           const json = await res.json();
           setLocalReport(json.report);

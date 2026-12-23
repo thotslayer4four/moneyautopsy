@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSession, unlockSession } from "@/lib/session";
+import { getSession } from "@/lib/session";
+import { AUTOPSY_PRICE_KOBO } from "@/lib/payments/pricing";
+import { unlockReport } from "@/lib/unlock";
 import { shapeForStatus } from "@/lib/report";
 import { getPaymentProvider } from "@/lib/payments";
 
@@ -16,7 +18,8 @@ export async function POST(_req: NextRequest, { params }: { params: Promise<{ id
     return NextResponse.json({ error: "Report not found or has expired." }, { status: 404 });
   }
 
-  const updated = await unlockSession(id);
+  const amountKobo = session.discount?.amountKobo ?? AUTOPSY_PRICE_KOBO;
+  const updated = await unlockReport(id, { kind: "paid", amountKobo, code: session.discount?.code ?? null });
   if (!updated) {
     return NextResponse.json({ error: "Could not unlock report." }, { status: 500 });
   }

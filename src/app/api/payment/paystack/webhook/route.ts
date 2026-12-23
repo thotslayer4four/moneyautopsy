@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { unlockSession } from "@/lib/session";
+import { getSession, reportIdFromReference } from "@/lib/session";
 import { verifyWebhookSignature } from "@/lib/payments";
+import { unlockAfterPayment } from "@/lib/unlock";
 
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
@@ -14,7 +15,12 @@ export async function POST(req: NextRequest) {
 
   if (event.event === "charge.success") {
     const reference: string | undefined = event.data?.reference;
-    if (reference) await unlockSession(reference);
+    const amount: unknown = event.data?.amount;
+    if (reference) {
+      const id = reportIdFromReference(reference);
+      const session = await getSession(id);
+      if (session) await unlockAfterPayment(session, id, reference, typeof amount === "number" ? amount : undefined);
+    }
   }
 
   return NextResponse.json({ received: true });

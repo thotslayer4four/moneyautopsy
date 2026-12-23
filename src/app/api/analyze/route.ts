@@ -8,6 +8,7 @@ import { buildReport, shapeForStatus } from "@/lib/report";
 import { createSession } from "@/lib/session";
 import { userProfileSchema } from "@/lib/profileSchema";
 import { MAX_UPLOAD_BYTES, fileTooLargeMessage } from "@/lib/upload";
+import { countStats } from "@/lib/stats";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -51,6 +52,7 @@ export async function POST(req: NextRequest) {
   const extraction = await extractStatement({ buffer, filename: file.name, mimeType: file.type });
 
   if (extraction.needsReview) {
+    await countStats({ unreadable: 1 });
     return NextResponse.json(
       {
         error: "We couldn't reliably read this statement.",
@@ -77,8 +79,11 @@ export async function POST(req: NextRequest) {
     await createSession(report, profile, categorized, insights, narrative);
   } catch (err) {
     console.error("Could not save the session:", err);
+    await countStats({ saveFailed: 1 });
     return NextResponse.json({ error: "We couldn't save your report just now. Please try again in a moment." }, { status: 503 });
   }
+
+  await countStats({ reports: 1, [extraction.sourceFormat]: 1, transactions: categorized.length });
 
   return NextResponse.json({
     reportId: report.id,

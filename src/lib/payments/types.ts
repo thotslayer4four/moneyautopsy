@@ -9,5 +9,6 @@ export interface PaymentInitResult {
 export interface PaymentProvider {
   id: "mock" | "paystack";
   initialize(params: { email: string; amountKobo: number; reference: string; callbackUrl?: string }): Promise<PaymentInitResult>;
-  verify(reference: string): Promise<{ success: boolean; reference: string }>;
+  /** amountKobo is what was actually charged, when the provider reports it. */
+  verify(reference: string): Promise<{ success: boolean; reference: string; amountKobo?: number }>;
 }

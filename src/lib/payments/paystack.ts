@@ -46,8 +46,8 @@ export const paystackProvider: PaymentProvider = {
       headers: { Authorization: `Bearer ${secretKey}` },
     });
     if (!res.ok) return { success: false, reference };
-    const json = (await res.json()) as { data?: { status?: string } };
-    return { success: json.data?.status === "success", reference };
+    const json = (await res.json()) as { data?: { status?: string; amount?: number } };
+    return { success: json.data?.status === "success", reference, amountKobo: json.data?.amount };
   },
 };
 

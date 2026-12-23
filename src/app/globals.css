@@ -26,6 +26,9 @@
   --chart-4: #48b07a;
   --chart-5: #6cc094;
   --chart-rest: #b3b2ab;
+  /* Admin daily chart: two series, checked with the dataviz palette validator (light). */
+  --series-reports: #48b07a;
+  --series-unlocks: #116a3b;
 }
 
 .dark {
@@ -50,6 +53,8 @@
   --chart-4: #2f9262;
   --chart-5: #246f4c;
   --chart-rest: #55544f;
+  --series-reports: #1f7a4a;
+  --series-unlocks: #3fb376;
 }
 
 @theme inline {
@@ -73,6 +78,8 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
   --color-chart-rest: var(--chart-rest);
+  --color-series-reports: var(--series-reports);
+  --color-series-unlocks: var(--series-unlocks);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

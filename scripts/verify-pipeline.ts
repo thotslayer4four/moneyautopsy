@@ -28,6 +28,21 @@ import { deriveType } from "../src/lib/categorization";
 import { namesSelfAfterToFrom, withoutOwnName } from "../src/lib/categorization/selfTransfer";
 import { formatNaira } from "../src/lib/format";
 import type { UserProfile } from "../src/lib/types";
+import {
+  checkDiscount,
+  claimFreeUse,
+  createDiscount,
+  deleteDiscount,
+  discountedPriceKobo,
+  generateCode,
+  getUses,
+  listDiscounts,
+  setDiscountActive,
+} from "../src/lib/discounts";
+import { reportIdFromReference, updateSessionPayment } from "../src/lib/session";
+import { expectedCharge, unlockAfterPayment, unlockReport } from "../src/lib/unlock";
+import { readDailyStats, readRecentUnlocks, sumStats } from "../src/lib/stats";
+import { createAdminToken, passwordMatches, tokenIsValid } from "../src/lib/adminAuth";
 
 const FIXTURES_DIR = path.join(__dirname, "..", "test-fixtures");
 
@@ -1374,9 +1389,92 @@ async function main() {
   await verifyBalanceCheck();
   await verifyRealStatementLessons();
   verifyRememberedAnswers();
+  await verifyDiscountsAndAdmin();
 
   console.log(`\n${failures === 0 ? "All checks passed." : `${failures} check(s) failed.`}`);
   process.exit(failures === 0 ? 0 : 1);
+}
+
+async function verifyDiscountsAndAdmin() {
+  console.log("\n== discount codes, unlocks and admin ==");
+  // Prices: ₦2,000 full.
+  check("50% off ₦2,000 is ₦1,000", discountedPriceKobo({ kind: "percent", value: 50 }) === 100_000);
+  check("33% off rounds down to whole naira (₦1,340)", discountedPriceKobo({ kind: "percent", value: 33 }) === 134_000);
+  check("₦500 off is ₦1,500", discountedPriceKobo({ kind: "fixed", value: 500 }) === 150_000);
+  check("a fixed discount never goes below zero", discountedPriceKobo({ kind: "fixed", value: 5000 }) === 0);
+  check("100% off and free codes cost nothing", discountedPriceKobo({ kind: "percent", value: 100 }) === 0 && discountedPriceKobo({ kind: "free", value: 0 }) === 0);
+  check("generated codes are 8 readable characters", /^[A-HJ-NP-Z2-9]{8}$/.test(generateCode()));
+
+  // Creating and checking codes (in memory: no Redis configured in tests).
+  const half = await createDiscount({ code: "half50", kind: "percent", value: 50, maxUses: null, expiresAt: null, note: "" });
+  check("codes are stored uppercase", half.ok && half.discount.code === "HALF50");
+  const dup = await createDiscount({ code: "HALF50", kind: "percent", value: 10, maxUses: null, expiresAt: null, note: "" });
+  check("a code can't be created twice", !dup.ok);
+  const bad = await createDiscount({ code: "X", kind: "percent", value: 150, maxUses: null, expiresAt: null, note: "" });
+  check("invalid codes are refused", !bad.ok);
+  const checked = await checkDiscount(" half50 ");
+  check("codes match regardless of case and spaces", checked.ok && checked.priceKobo === 100_000);
+  check("an unknown code is refused", !(await checkDiscount("NOPE123")).ok);
+  await setDiscountActive("HALF50", false);
+  check("a code that's turned off is refused", !(await checkDiscount("HALF50")).ok);
+  await setDiscountActive("HALF50", true);
+
+  const once = await createDiscount({ code: "FREEONE", kind: "free", value: 0, maxUses: 1, expiresAt: null, note: "giveaway" });
+  check("a free code is created", once.ok);
+  const freeCode = once.ok ? once.discount : null!;
+  check("the first person gets the only use of a one-use free code", await claimFreeUse(freeCode));
+  check("a second person can't", !(await claimFreeUse(freeCode)));
+  check("the failed claim doesn't count as a use", (await getUses("FREEONE")) === 1);
+  check("a used-up code says so", !(await checkDiscount("FREEONE")).ok);
+
+  // Unlocking through the shared helper.
+  check("references map back to the report id", reportIdFromReference("abc-123_lq2x9") === "abc-123" && reportIdFromReference("abc-123") === "abc-123");
+  const before = sumStats(await readDailyStats(1));
+  const report = { id: "rep-discount-1", status: "free" } as unknown as Parameters<typeof createSession>[0];
+  await createSession(report, {} as UserProfile, [], {} as Parameters<typeof createSession>[3]);
+  await updateSessionPayment("rep-discount-1", (r) => {
+    r.discount = { code: "HALF50", amountKobo: 100_000 };
+    r.checkouts = { "rep-discount-1_a": { amountKobo: 100_000, code: "HALF50" } };
+  });
+  const session = (await getSession("rep-discount-1"))!;
+  check("a checkout's expected price is remembered", expectedCharge(session, "rep-discount-1_a").amountKobo === 100_000);
+  check("an unknown reference is full price", expectedCharge(session, "rep-discount-1").amountKobo === 200_000);
+  check("paying less than asked doesn't unlock", (await unlockAfterPayment(session, "rep-discount-1", "rep-discount-1_a", 50_000)) === undefined);
+  const unlocked = await unlockAfterPayment(session, "rep-discount-1", "rep-discount-1_a", 100_000);
+  check("paying the discounted price unlocks", unlocked?.status === "unlocked");
+  // The webhook and verify both confirming the same payment must count it once.
+  await unlockReport("rep-discount-1", { kind: "paid", amountKobo: 100_000, code: "HALF50" });
+  const after = sumStats(await readDailyStats(1));
+  check("a paid unlock is counted once", after.paidUnlocks - before.paidUnlocks === 1);
+  check("its revenue is the discounted price", after.revenueKobo - before.revenueKobo === 100_000);
+  check("the discount given away is counted", after.discountKobo - before.discountKobo === 100_000);
+  check("the code's use is counted once", (await getUses("HALF50")) === 1);
+
+  await createSession({ id: "rep-free-1", status: "free" } as unknown as Parameters<typeof createSession>[0], {} as UserProfile, [], {} as Parameters<typeof createSession>[3]);
+  await unlockReport("rep-free-1", { kind: "free", code: "FREEONE" });
+  const afterFree = sumStats(await readDailyStats(1));
+  check("a free-code unlock is counted as free, with no revenue", afterFree.freeUnlocks - after.freeUnlocks === 1 && afterFree.revenueKobo === after.revenueKobo);
+  check("latest unlocks list the free one first", (await readRecentUnlocks(1))[0]?.kind === "free");
+
+  const listed = await listDiscounts();
+  check("the admin list shows codes with their uses", listed.some((d) => d.code === "FREEONE" && d.uses === 1));
+  await deleteDiscount("FREEONE");
+  check("a deleted code is gone", !(await listDiscounts()).some((d) => d.code === "FREEONE"));
+
+  // Admin sign-in.
+  const savedPassword = process.env.ADMIN_PASSWORD;
+  delete process.env.ADMIN_PASSWORD;
+  check("with no ADMIN_PASSWORD nobody can sign in", !passwordMatches("") && createAdminToken() === null);
+  process.env.ADMIN_PASSWORD = "correct horse battery";
+  check("the right password matches", passwordMatches("correct horse battery") && !passwordMatches("wrong"));
+  const token = createAdminToken()!;
+  check("a fresh admin token is valid", tokenIsValid(token));
+  check("a tampered token is refused", !tokenIsValid(token.slice(0, -1) + (token.endsWith("0") ? "1" : "0")));
+  check("an expired token is refused", !tokenIsValid(token, Date.now() + 8 * 24 * 60 * 60 * 1000));
+  process.env.ADMIN_PASSWORD = "a different password";
+  check("changing the password signs everyone out", !tokenIsValid(token));
+  if (savedPassword === undefined) delete process.env.ADMIN_PASSWORD;
+  else process.env.ADMIN_PASSWORD = savedPassword;
 }
 
 main();
